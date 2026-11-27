@@ -1,6 +1,5 @@
 package hu.sigee.hiralearn.ui.session
 
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.sigee.hiralearn.R
 import hu.sigee.hiralearn.appContainer
 import hu.sigee.hiralearn.core.Answer
-import hu.sigee.hiralearn.core.DrawingProblem
 import hu.sigee.hiralearn.core.Evaluation
 import hu.sigee.hiralearn.core.Hiragana
 import hu.sigee.hiralearn.core.Kana
@@ -66,6 +64,7 @@ import hu.sigee.hiralearn.core.Skill
 import hu.sigee.hiralearn.core.Stroke
 import hu.sigee.hiralearn.core.Task
 import hu.sigee.hiralearn.ui.components.DrawingPad
+import hu.sigee.hiralearn.ui.components.drawingFeedback
 import hu.sigee.hiralearn.ui.components.SoundButton
 import hu.sigee.hiralearn.ui.components.StrokeOrderView
 import hu.sigee.hiralearn.ui.ink.InkButton
@@ -210,6 +209,7 @@ private fun Question(
                         enabled = !answered,
                         guide = if (task.guided) task.reference else null,
                         overlay = if (answered) task.reference else null,
+                        highlight = evaluation?.drawing?.hint?.stroke,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                     )
                     if (!answered) {
@@ -333,13 +333,7 @@ private fun Feedback(evaluation: Evaluation, onContinue: (Boolean) -> Unit) {
                 MixUpComparison(kana, confused)
             }
             evaluation.drawing?.let { d ->
-                val text = when (d.problem) {
-                    DrawingProblem.NONE -> stringResource(R.string.draw_nice)
-                    DrawingProblem.STROKE_COUNT -> pluralStringResource(R.plurals.draw_stroke_count, d.expectedStrokes, kana.char, d.expectedStrokes, d.drawnStrokes)
-                    DrawingProblem.STROKE_ORDER -> stringResource(R.string.draw_order)
-                    DrawingProblem.STROKE_DIRECTION -> stringResource(R.string.draw_direction)
-                    DrawingProblem.SHAPE -> stringResource(R.string.draw_shape, kana.char)
-                }
+                val text = drawingFeedback(d, kana.char, stringResource(R.string.draw_shape, kana.char), stringResource(R.string.draw_nice))
                 Spacer(Modifier.height(4.dp))
                 Text(text, style = MaterialTheme.typography.bodyMedium)
             }

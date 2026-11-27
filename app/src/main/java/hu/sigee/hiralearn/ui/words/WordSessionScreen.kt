@@ -46,7 +46,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +76,7 @@ import hu.sigee.hiralearn.core.WordEvaluation
 import hu.sigee.hiralearn.core.WordQuestion
 import hu.sigee.hiralearn.core.WordSummary
 import hu.sigee.hiralearn.ui.components.DrawingPad
+import hu.sigee.hiralearn.ui.components.drawingFeedback as kanaDrawingFeedback
 import hu.sigee.hiralearn.ui.components.SoundButton
 import hu.sigee.hiralearn.ui.ink.InkButton
 import hu.sigee.hiralearn.ui.ink.ManuscriptSquare
@@ -287,6 +287,7 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
                 onStrokesChange = {},
                 enabled = false,
                 overlay = reference(i),
+                highlight = results?.get(i)?.hint?.stroke,
                 modifier = Modifier
                     .size(52.dp)
                     .border(if (i == selected || edge == ink.vermilion) 2.dp else 1.dp, edge)
@@ -304,6 +305,7 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
         onStrokesChange = { strokes -> drawings = drawings.toMutableList().also { it[selected] = strokes } },
         enabled = !answered,
         overlay = reference(selected),
+        highlight = results?.get(selected)?.hint?.stroke,
         modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
     )
     if (!answered) {
@@ -377,11 +379,11 @@ private fun drawingFeedback(word: Word, results: List<DrawingResult>): String {
     if (i < 0) return stringResource(R.string.draw_nice)
     val kana: Kana = word.kana[i]
     val d = results[i]
+    val shape = stringResource(R.string.draw_shape, kana.char)
     return when (d.problem) {
-        DrawingProblem.NONE, DrawingProblem.SHAPE -> stringResource(R.string.draw_shape, kana.char)
-        DrawingProblem.STROKE_COUNT -> pluralStringResource(R.plurals.draw_stroke_count, d.expectedStrokes, kana.char, d.expectedStrokes, d.drawnStrokes)
-        DrawingProblem.STROKE_ORDER -> stringResource(R.string.draw_order) + " (" + kana.char + ")"
-        DrawingProblem.STROKE_DIRECTION -> stringResource(R.string.draw_direction) + " (" + kana.char + ")"
+        DrawingProblem.NONE, DrawingProblem.STROKE_COUNT -> kanaDrawingFeedback(d, kana.char, shape, shape)
+        // These hints don't name the kana by themselves, and the word has several.
+        else -> kana.char + ": " + kanaDrawingFeedback(d, kana.char, shape, shape)
     }
 }
 

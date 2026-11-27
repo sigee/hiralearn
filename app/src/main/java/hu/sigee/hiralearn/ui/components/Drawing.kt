@@ -68,6 +68,8 @@ fun DrawingPad(
     enabled: Boolean = true,
     guide: List<Stroke>? = null,
     overlay: List<Stroke>? = null,
+    /** Index of an [overlay] stroke to mark in vermilion: the one the feedback is about. */
+    highlight: Int? = null,
 ) {
     val currentStrokes by rememberUpdatedState(strokes)
     val onChange by rememberUpdatedState(onStrokesChange)
@@ -110,6 +112,7 @@ fun DrawingPad(
         inProgress?.let { drawBrushStrokes(listOf(it), c.ink, HAND_WIDTH, BrushStyle.HAND) }
         // The model shown over the learner's ink after checking: a thin indigo line.
         overlay?.let { drawPolylines(it, c.seal.copy(alpha = 0.75f), widthFraction = 0.018f) }
+        overlay?.getOrNull(highlight ?: -1)?.let { drawPolylines(listOf(it), c.vermilion.copy(alpha = 0.85f), widthFraction = 0.03f) }
     }
 }
 
