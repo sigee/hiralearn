@@ -62,6 +62,10 @@ centred and scaled, then each stroke is compared with the matching reference str
 - strokes in the wrong order or direction,
 - writing a different kana (counted as a mix-up).
 
+A wrong drawing also gets a hint about one stroke, marked in red on the model: which stroke went in the wrong place in
+the order, which one is missing or backwards, or what to change about the worst one (move it up, down, left or right;
+make it longer, shorter, steeper, flatter, more curved or straighter; lean or curve it the other way).
+
 The learner can overrule the grader ("I was right"), or switch drawing off for the session ("Can't draw right now")
 or for good in Settings.
 

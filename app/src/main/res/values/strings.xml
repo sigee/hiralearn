@@ -44,6 +44,26 @@
     <string name="draw_compare">Not quite. Compare with the blue line.</string>
     <string name="draw_nice">Nicely written.</string>
     <string name="draw_shape">That doesn\'t match %s yet. The blue line shows how it should look.</string>
+    <!-- A stroke-level hint after a wrong drawing: "Stroke 2: make it longer." %1$d is the stroke number, %2$s one of the hint_* phrases. -->
+    <string name="hint_stroke">Stroke %1$d: %2$s</string>
+    <string name="hint_marked">It is marked in red on the blue line.</string>
+    <string name="hint_order">you drew it as stroke %1$d. Mind the order.</string>
+    <string name="hint_missing">it is missing.</string>
+    <string name="hint_reversed">draw it in the other direction.</string>
+    <string name="hint_too_high">place it lower.</string>
+    <string name="hint_too_low">place it higher.</string>
+    <string name="hint_too_far_left">move it to the right.</string>
+    <string name="hint_too_far_right">move it to the left.</string>
+    <string name="hint_too_long">make it shorter.</string>
+    <string name="hint_too_short">make it longer.</string>
+    <string name="hint_steeper">make it steeper.</string>
+    <string name="hint_flatter">make it flatter.</string>
+    <string name="hint_slant">it should lean the other way.</string>
+    <string name="hint_angle">turn it to match the angle.</string>
+    <string name="hint_more_curved">give it more of a curve.</string>
+    <string name="hint_straighter">make it straighter.</string>
+    <string name="hint_bend_other_way">curve it the other way.</string>
+    <string name="hint_shape">compare its shape with the blue line.</string>
     <string name="nothing_learn">You\'ve learned every hiragana!</string>
     <string name="nothing_review">Nothing to review right now.</string>
     <string name="nothing_practice">Learn some kana first, then you can practise them here.</string>

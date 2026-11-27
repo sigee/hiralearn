@@ -1,6 +1,5 @@
 package hu.sigee.hiralearn.ui.kana
 
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +46,6 @@ import hu.sigee.hiralearn.R
 import hu.sigee.hiralearn.appContainer
 import hu.sigee.hiralearn.core.CardId
 import hu.sigee.hiralearn.core.CardState
-import hu.sigee.hiralearn.core.DrawingProblem
 import hu.sigee.hiralearn.core.DrawingResult
 import hu.sigee.hiralearn.core.HandwritingGrader
 import hu.sigee.hiralearn.core.Hiragana
@@ -55,6 +53,7 @@ import hu.sigee.hiralearn.core.Scheduler
 import hu.sigee.hiralearn.core.Skill
 import hu.sigee.hiralearn.core.Stroke
 import hu.sigee.hiralearn.ui.components.DrawingPad
+import hu.sigee.hiralearn.ui.components.drawingFeedback
 import hu.sigee.hiralearn.ui.components.SoundButton
 import hu.sigee.hiralearn.ui.components.StrokeOrderView
 import hu.sigee.hiralearn.ui.formatDuration
@@ -183,6 +182,7 @@ private fun Practice(char: String, reference: List<Stroke>, grade: (List<Stroke>
         onStrokesChange = { strokes = it; result = null },
         guide = if (showGuide) reference else null,
         overlay = if (result != null) reference else null,
+        highlight = result?.hint?.stroke,
         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
     )
     Spacer(Modifier.height(8.dp))
@@ -196,14 +196,9 @@ private fun Practice(char: String, reference: List<Stroke>, grade: (List<Stroke>
             key(attempt) { BrushMark(r.correct, Modifier.size(44.dp)) }
             Spacer(Modifier.width(10.dp))
             Text(
-                when (r.problem) {
-                    DrawingProblem.NONE -> stringResource(R.string.looks_right)
-                    DrawingProblem.STROKE_COUNT -> pluralStringResource(R.plurals.draw_stroke_count, r.expectedStrokes, char, r.expectedStrokes, r.drawnStrokes)
-                    DrawingProblem.STROKE_ORDER -> stringResource(R.string.draw_order)
-                    DrawingProblem.STROKE_DIRECTION -> stringResource(R.string.draw_direction)
-                    DrawingProblem.SHAPE -> stringResource(R.string.draw_compare)
-                },
+                drawingFeedback(r, char, stringResource(R.string.draw_compare), stringResource(R.string.looks_right)),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
     }
