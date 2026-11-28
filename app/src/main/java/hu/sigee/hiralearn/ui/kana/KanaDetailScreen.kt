@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,17 +67,22 @@ import hu.sigee.hiralearn.ui.ink.washiPaper
 import hu.sigee.hiralearn.ui.session.BrushMark
 import hu.sigee.hiralearn.ui.theme.LocalInkColors
 
-/** Reference page for one kana: the kana on a scroll, progress per skill, stroke order and free writing practice. */
+/**
+ * Reference page for one kana: the kana on a scroll, progress per skill, stroke order and free writing practice.
+ * Swiping left or right pages through the other kana in catalogue order.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KanaDetailScreen(kanaId: String, onBack: () -> Unit) {
-    val kana = Hiragana.byId(kanaId) ?: run {
+    val start = Hiragana.all.indexOfFirst { it.id == kanaId }
+    if (start < 0) {
         LaunchedEffect(Unit) { onBack() }
         return
     }
     val container = LocalContext.current.appContainer
     val cards by container.progress.cards.collectAsStateWithLifecycle(initialValue = emptyMap())
-    val reference = container.strokes.strokesFor(kana)?.takeIf { container.strokes.canDraw(kana) }
+    val skills by container.questionTypes.collectAsStateWithLifecycle()
+    val pager = rememberPagerState(initialPage = start) { Hiragana.all.size }
 
     Scaffold(
         modifier = Modifier.washiPaper(seed = 61),
@@ -83,35 +90,39 @@ fun KanaDetailScreen(kanaId: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { Text(kana.romaji) },
+                title = { Text(Hiragana.all[pager.currentPage].romaji) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
             )
         },
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            HangingScroll(kana.char, kana.romaji)
-            Spacer(Modifier.height(8.dp))
-            SoundButton(kana)
-            val others = kana.accepted - kana.romaji
-            if (others.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.also_typed_as, others.joinToString(", ")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(18.dp))
-            val skills by container.questionTypes.collectAsStateWithLifecycle()
-            ProgressBand(kana.char, Skill.entries.filter { it in skills.skills }.associateWith { cards[CardId(kana.id, it)] }, container.clock())
-            if (reference != null) {
-                Spacer(Modifier.height(22.dp))
-                Text(stringResource(R.string.stroke_order), style = MaterialTheme.typography.titleMedium)
+        // The drawing pad consumes its own drags, so writing a horizontal stroke never turns the page.
+        HorizontalPager(pager, Modifier.fillMaxSize().padding(padding), key = { Hiragana.all[it].id }) { page ->
+            val kana = Hiragana.all[page]
+            val reference = container.strokes.strokesFor(kana)?.takeIf { container.strokes.canDraw(kana) }
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HangingScroll(kana.char, kana.romaji)
                 Spacer(Modifier.height(8.dp))
-                StrokeOrderView(reference, Modifier.widthIn(max = 260.dp).fillMaxWidth())
-                Spacer(Modifier.height(26.dp))
-                Practice(kana.char, reference) { strokes -> HandwritingGrader(container.strokes).grade(strokes, kana, emptyList()) }
+                SoundButton(kana)
+                val others = kana.accepted - kana.romaji
+                if (others.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.also_typed_as, others.joinToString(", ")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(18.dp))
+                ProgressBand(kana.char, Skill.entries.filter { it in skills.skills }.associateWith { cards[CardId(kana.id, it)] }, container.clock())
+                if (reference != null) {
+                    Spacer(Modifier.height(22.dp))
+                    Text(stringResource(R.string.stroke_order), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+                    StrokeOrderView(reference, Modifier.widthIn(max = 260.dp).fillMaxWidth())
+                    Spacer(Modifier.height(26.dp))
+                    Practice(kana.char, reference) { strokes -> HandwritingGrader(container.strokes).grade(strokes, kana, emptyList()) }
+                }
             }
         }
     }
