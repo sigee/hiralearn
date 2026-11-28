@@ -35,8 +35,9 @@ Requires JDK 17+ and the Android SDK (`ANDROID_HOME` or `local.properties` with 
 Release signing uses the Play *upload key*. Put a `keystore.properties` in the project root (gitignored, as are
 `*.jks`/`*.keystore`) with `storeFile` (path relative to the root), `storePassword`, `keyAlias` and `keyPassword`, or
 set `HIRALEARN_STORE_FILE`, `HIRALEARN_STORE_PASSWORD`, `HIRALEARN_KEY_ALIAS` and `HIRALEARN_KEY_PASSWORD`. Without
-either, release builds come out unsigned. Don't bump `versionCode` by hand: the release workflow sets it from its run
-number. A release is a `v<versionName>` tag on `master` (see README → Releasing).
+either, release builds come out unsigned. Don't set `versionCode` or `versionName` by hand: the release workflow sets
+them from its run number and the tag. A release is a `v1.2.3` tag on `master` (see README → Releasing); local builds
+are `0.0.0-dev`.
 
 Backup (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`) includes only `hiralearn.db` (with WAL files) and the
 `settings` prefs. A new database file or prefs file that holds user data must be added to both.

@@ -237,7 +237,7 @@ fun SettingsScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 InkButton(stringResource(R.string.licenses), onLicenses, outlined = true, seed = 12)
                 Spacer(Modifier.height(8.dp))
-                // versionName from app/build.gradle.kts, so the version has a single source.
+                // versionName comes from the release tag (see app/build.gradle.kts), so the version has a single source.
                 Text(
                     stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodySmall,

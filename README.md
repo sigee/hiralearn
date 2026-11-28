@@ -106,12 +106,12 @@ Requirements: JDK 17+ and the Android SDK (compile SDK 37). The easiest way is t
 
 CI (`.github/workflows/ci.yml`) checks every pull request and every commit on `master`. A release is a version tag:
 
-1. Set `versionName` in `app/build.gradle.kts` (e.g. `0.2.0`) and merge that to `master`.
-2. Tag the merged commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
-3. `.github/workflows/release.yml` checks that the tag is on `master` and matches `versionName`, sets `versionCode` to
-   the workflow's run number, builds and signs the bundle, and creates a GitHub Release with the `.aab`, the R8
-   mapping and release notes.
-4. Download the `.aab` from the GitHub Release and upload it in Play Console.
+1. Tag a commit on `master` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The tag is the version;
+   nothing in the code needs bumping.
+2. `.github/workflows/release.yml` checks that the tag is on `master` and looks like `v1.2.3`, sets `versionName` from
+   the tag (`0.2.0`) and `versionCode` to the workflow's run number, builds and signs the bundle, and creates a GitHub
+   Release with the `.aab`, the R8 mapping and release notes.
+3. Download the `.aab` from the GitHub Release and upload it in Play Console.
 
 The release notes come from the commit messages since the previous tag, which follow
 [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, and

@@ -38,10 +38,11 @@ jobs:
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
             echo "::error::$TAG is not on master. Tag a commit that was merged to master."; exit 1
           fi
-          name=$(grep -Po 'versionName = "\K[^"]+' app/build.gradle.kts)
-          if [ "v$name" != "$TAG" ]; then
-            echo "::error::Tag $TAG does not match versionName \"$name\" in app/build.gradle.kts."; exit 1
+          # The tag is the version: v0.2.0 becomes versionName 0.2.0.
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $TAG is not a version like v0.2.0."; exit 1
           fi
+          name=${TAG#v}
           code=$((VERSION_CODE + VERSION_CODE_OFFSET))
           echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
           echo "FINAL_CODE=$code" >> "$GITHUB_ENV"
@@ -74,7 +75,7 @@ jobs:
           HIRALEARN_STORE_PASSWORD: ${{ secrets.HIRALEARN_STORE_PASSWORD }}
           HIRALEARN_KEY_ALIAS: ${{ secrets.HIRALEARN_KEY_ALIAS }}
           HIRALEARN_KEY_PASSWORD: ${{ secrets.HIRALEARN_KEY_PASSWORD }}
-        run: ./gradlew :core:test :app:bundleRelease -Phiralearn.versionCode="$FINAL_CODE"
+        run: ./gradlew :core:test :app:bundleRelease -Phiralearn.versionCode="$FINAL_CODE" -Phiralearn.versionName="$VERSION_NAME"
 
       - name: Remove the upload key
         if: always()

@@ -36,8 +36,9 @@ android {
         // Play never accepts a versionCode twice. The release workflow sets it from its run number
         // (-Phiralearn.versionCode), so local builds stay at 1 and nobody bumps it by hand.
         versionCode = providers.gradleProperty("hiralearn.versionCode").orNull?.toInt() ?: 1
-        // The release tag must match this (v0.1.0); the workflow checks.
-        versionName = "0.1.0"
+        // Likewise set from the release tag (v0.2.0 -> 0.2.0, -Phiralearn.versionName), so the tag is the only place a
+        // version is written. Local builds show a dev version.
+        versionName = providers.gradleProperty("hiralearn.versionName").orNull ?: "0.0.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
