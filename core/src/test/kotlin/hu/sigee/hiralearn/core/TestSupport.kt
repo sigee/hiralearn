@@ -24,12 +24,13 @@ internal object Fixtures {
     }
 
     /** One finished step of a session, as seen by the caller. */
-    data class Step(val task: Task, val evaluation: Evaluation?, val update: SessionUpdate)
+    data class Step(val task: Task, val evaluation: Evaluation?, val update: SessionUpdate, val wordEvaluation: WordEvaluation? = null)
 
     /** Drives [session] to the end, answering with [answer]; fails if it never ends. */
     fun runSession(
         session: StudySession,
         now: Long = 0,
+        wordAnswer: (WordQuestion) -> WordAnswer = ::rightWordAnswer,
         answer: (Task.Question) -> Answer = ::correctAnswer,
     ): List<Step> {
         val steps = mutableListOf<Step>()
@@ -41,6 +42,10 @@ internal object Fixtures {
                     val evaluation = session.evaluate(answer(task))
                     steps += Step(task, evaluation, session.commit(evaluation, now))
                 }
+                is Task.WordTask -> {
+                    val evaluation = session.evaluateWord(wordAnswer(task.question))
+                    steps += Step(task, null, session.commitWord(evaluation, now), evaluation)
+                }
             }
         }
         return steps
@@ -48,6 +53,8 @@ internal object Fixtures {
 
     fun List<Step>.cards(): List<CardState> = flatMap { it.update.cards }
     fun List<Step>.events(): List<ReviewEvent> = flatMap { it.update.events }
+    fun List<Step>.wordCards(): List<CardState> = flatMap { it.update.wordCards }
+    fun List<Step>.words(): List<Task.WordTask> = mapNotNull { it.task as? Task.WordTask }
     fun List<Step>.questions(): List<Task.Question> = mapNotNull { it.task as? Task.Question }
 
     /** Sequential ids, so tests can check exactly which events were produced. */

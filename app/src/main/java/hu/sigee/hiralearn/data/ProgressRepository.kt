@@ -37,6 +37,11 @@ class ProgressRepository(private val dao: ProgressDao) {
 
     suspend fun snapshot(): Map<CardId, CardState> = dao.cards().associate { it.toCore().let { s -> s.id to s } }
 
+    /** Word cards (see [hu.sigee.hiralearn.core.WordCards]); their [CardId.kanaId] holds the word id. */
+    val wordCards: Flow<Map<CardId, CardState>> = dao.observeWordCards().map { list -> list.associate { it.toCore().let { s -> s.id to s } } }
+
+    suspend fun wordSnapshot(): Map<CardId, CardState> = dao.wordCards().associate { it.toCore().let { s -> s.id to s } }
+
     fun answersSince(since: Long): Flow<Int> = dao.observeAnswerCountSince(since)
 
     /** The ranked confusion pairs at the time given by [clock]; updates whenever an answer is logged. */
@@ -49,8 +54,8 @@ class ProgressRepository(private val dao: ProgressDao) {
         Confusions.rank(dao.mixUps().map { it.toCore() }, now, dao.drillAnswers().map { it.toCore() })
 
     suspend fun save(update: SessionUpdate) {
-        if (update.cards.isEmpty() && update.events.isEmpty()) return
-        dao.save(update.cards.map { it.toEntity() }, update.events.map { it.toEntity() })
+        if (update.cards.isEmpty() && update.events.isEmpty() && update.wordCards.isEmpty()) return
+        dao.save(update.cards.map { it.toEntity() }, update.events.map { it.toEntity() }, update.wordCards.map { it.toWordEntity() })
     }
 
     /**
@@ -68,7 +73,7 @@ class ProgressRepository(private val dao: ProgressDao) {
     suspend fun resetAll() = dao.deleteAll()
 
     /** Debug builds only: makes every learned card due now. */
-    suspend fun makeAllDue(now: Long): Int = dao.makeAllDue(now)
+    suspend fun makeAllDue(now: Long): Int = dao.makeAllDue(now) + dao.makeAllWordsDue(now)
 
     /**
      * Debug builds only: replaces all progress with that of a learner a few weeks in (store screenshots, manual
@@ -140,6 +145,31 @@ private fun CardEntity.toCore() = CardState(
     updatedAt = updatedAt,
 )
 
+private fun WordCardEntity.toCore() = CardState(
+    id = CardId(wordId, skill),
+    level = level,
+    dueAt = dueAt,
+    introducedAt = introducedAt,
+    lastReviewedAt = lastReviewedAt,
+    timesCorrect = timesCorrect,
+    timesWrong = timesWrong,
+    lapses = lapses,
+    updatedAt = updatedAt,
+)
+
+private fun CardState.toWordEntity() = WordCardEntity(
+    wordId = id.kanaId,
+    skill = id.skill,
+    level = level,
+    dueAt = dueAt,
+    introducedAt = introducedAt,
+    lastReviewedAt = lastReviewedAt,
+    timesCorrect = timesCorrect,
+    timesWrong = timesWrong,
+    lapses = lapses,
+    updatedAt = updatedAt,
+)
+
 private fun CardState.toEntity() = CardEntity(
     kanaId = id.kanaId,
     skill = id.skill,
@@ -162,6 +192,7 @@ private fun ReviewEvent.toEntity() = ReviewEventEntity(
     confusedWithKanaId = confusedWithKanaId,
     mode = mode,
     answeredAt = answeredAt,
+    wordId = wordId,
 )
 
 /** Light or dark ("night ink") look; SYSTEM follows the phone setting. */

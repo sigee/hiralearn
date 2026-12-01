@@ -53,17 +53,20 @@ data class WordSummary(
  * Real words made of kana the learner already knows, asked like kana: read them (pick or type the reading), write them
  * (pick the spelling or draw it kana by kana) and hear them (pick or draw what was said).
  *
- * Words have no schedule of their own: they exercise the kana cards of the question's skill. Like Practice, a right
- * answer moves no card further out. A wrong answer asks the word again later in the session; if the answer shows which
- * kana was mixed up (a picked option, a typed reading that differs in one kana, a drawn kana that looks like another),
- * that kana's card and the card of the kana it was taken for are reset like any other mix-up, and other words with
- * those kana are asked soon.
+ * Given word cards ([WordCards]), the session asks the weakest words first, gives a word asked for the first time its
+ * card, and brings a missed word's card back sooner. The answers also exercise the kana cards of the question's skill.
+ * Like Practice, a right answer moves no card further out. A wrong answer asks the word again later in the session; if
+ * the answer shows which kana was mixed up (a picked option, a typed reading that differs in one kana, a drawn kana that
+ * looks like another), that kana's card and the card of the kana it was taken for are reset like any other mix-up, and
+ * other words with those kana are asked soon.
  *
  * Flow per step, as in [StudySession]: read [current], call [evaluate] (pure), show the feedback, then [commit].
  */
 class WordSession private constructor(
     private val states: MutableMap<CardId, CardState>,
-    private val strokes: StrokeLibrary,
+    /** Word cards, or null when words aren't scheduled (then only kana cards change). */
+    private val wordStates: MutableMap<CardId, CardState>?,
+    strokes: StrokeLibrary,
     private var drawingEnabled: Boolean,
     private val scheduler: Scheduler,
     private val random: Random,
@@ -74,9 +77,9 @@ class WordSession private constructor(
     private data class Step(val word: Word, val type: QuestionType)
 
     private val queue = mutableListOf<Step>()
-    private val grader = HandwritingGrader(strokes)
     private val asked = mutableSetOf<String>()
     private val graded = mutableSetOf<CardId>()
+    private val gradedWords = mutableSetOf<CardId>()
     private val retests = mutableMapOf<String, Int>()
     private val read = mutableListOf<Word>()
     private val troublesome = linkedSetOf<Kana>()
@@ -87,6 +90,7 @@ class WordSession private constructor(
 
     /** Kana with a reading card: the ones the learner can be expected to know. */
     private val known: List<Kana> = Hiragana.all.filter { states.containsKey(CardId(it.id, Skill.READING)) }
+    private val quiz = WordQuiz(strokes, known, random)
 
     val isFinished: Boolean get() = queue.isEmpty()
 
@@ -96,8 +100,7 @@ class WordSession private constructor(
         get() {
             val step = queue.firstOrNull() ?: return null
             cached?.let { (s, q) -> if (s === step) return q }
-            val options = if (step.type.isChoice) optionsFor(step.word) else emptyList()
-            return WordQuestion(step.word, step.type, options).also { cached = step to it }
+            return quiz.question(step.word, step.type).also { cached = step to it }
         }
 
     val summary: WordSummary get() = WordSummary(answered, correctAnswers, read.toList(), troublesome.toList())
@@ -113,25 +116,7 @@ class WordSession private constructor(
         cached = null
     }
 
-    fun evaluate(answer: WordAnswer): WordEvaluation {
-        val question = current ?: error("Session is finished")
-        val word = question.word
-        return when (answer) {
-            WordAnswer.DontKnow -> WordEvaluation(question, answer, correct = false, misread = null)
-            is WordAnswer.Choice -> WordEvaluation(question, answer, answer.option.misread == null, answer.option.misread)
-            is WordAnswer.Typed -> {
-                val ok = word.isReadAs(answer.text)
-                WordEvaluation(question, answer, ok, if (ok) null else word.misreadIn(answer.text, known))
-            }
-            is WordAnswer.Drawn -> {
-                require(answer.kana.size == word.kana.size) { "One drawing per kana of ${word.text}" }
-                val results = word.kana.mapIndexed { i, k -> grader.grade(answer.kana[i], k, known) }
-                val ok = results.all { it.correct }
-                val misread = results.withIndex().firstNotNullOfOrNull { (i, r) -> r.lookedLike?.let { Misread(i, it) } }
-                WordEvaluation(question, answer, ok, if (ok) null else misread, results)
-            }
-        }
-    }
+    fun evaluate(answer: WordAnswer): WordEvaluation = quiz.evaluate(current ?: error("Session is finished"), answer)
 
     /** Applies an answer. [acceptAsCorrect] = the learner overrules the check (a typo); no mix-up is recorded then. */
     fun commit(evaluation: WordEvaluation, now: Long, acceptAsCorrect: Boolean = false): SessionUpdate {
@@ -143,14 +128,15 @@ class WordSession private constructor(
         answered++
         val firstTime = asked.add(step.word.id)
         val correct = evaluation.correct || acceptAsCorrect
+        val wordCards = listOfNotNull(scheduleWord(step, correct, now))
         if (correct) {
             correctAnswers++
             if (firstTime) read += step.word
-            return SessionUpdate()
+            return SessionUpdate(wordCards = wordCards)
         }
 
         scheduleRetest(step, position = 3)
-        val misread = evaluation.misread ?: return SessionUpdate()
+        val misread = evaluation.misread ?: return SessionUpdate(wordCards = wordCards)
         val skill = step.type.skill
         val target = step.word.kana[misread.position]
         val other = misread.readAs
@@ -170,8 +156,23 @@ class WordSession private constructor(
             confusedWithKanaId = other.id,
             mode = SessionMode.WORDS,
             answeredAt = now,
+            wordId = step.word.id,
         )
-        return SessionUpdate(cards = changed, events = listOf(event))
+        return SessionUpdate(cards = changed, events = listOf(event), wordCards = wordCards)
+    }
+
+    /**
+     * The word's own card for the step's skill, changed once per session: created the first time the word is asked,
+     * and brought back sooner after a wrong answer. A right answer doesn't move it further out (as in Practice).
+     */
+    private fun scheduleWord(step: Step, correct: Boolean, now: Long): CardState? {
+        val cards = wordStates ?: return null
+        val id = WordCards.id(step.word, step.type.skill)
+        if (!gradedWords.add(id)) return null
+        val existing = cards[id]
+        if (correct && existing != null) return null
+        val introduced = existing ?: scheduler.introduce(id, now)
+        return (if (correct) introduced else scheduler.onWrong(introduced, now)).also { cards[id] = it }
     }
 
     /** Marks the [skill] card of [kana] as not known, once per session. */
@@ -200,57 +201,7 @@ class WordSession private constructor(
     }
 
     /** [type] for [word], or the choice question of the same skill when [word] can't be drawn that way. */
-    private fun typeFor(word: Word, type: QuestionType): QuestionType = when (type) {
-        QuestionType.WRITING_DRAWING -> if (canDraw(word)) type else QuestionType.WRITING_CHOICE
-        QuestionType.LISTENING_DRAWING -> if (canDrawHeard(word)) type else QuestionType.LISTENING_CHOICE
-        else -> type
-    }
-
-    private fun canDraw(word: Word): Boolean = drawingEnabled && word.kana.all { strokes.canDraw(it) }
-
-    /**
-     * Writing a heard word needs every kana to be the usual spelling of its sound. Words mostly settle it (みず, not
-     * みづ), but a word with ぢ, づ or を sounds just like one spelled with じ, ず or お, so those are only asked as choice
-     * (where options never sound like the answer). A sound-alike from an earlier lesson marks the rarer spelling.
-     */
-    private fun canDrawHeard(word: Word): Boolean =
-        canDraw(word) && word.kana.none { k -> Hiragana.soundAlikesOf(k).any { it.lesson <= k.lesson } }
-
-    /** A question of [skill] for [word], drawn or typed at random when both that and choice are on. */
-    private fun typeOf(word: Word, skill: Skill, types: QuestionTypes): QuestionType {
-        fun harder(possible: Boolean) = possible && (!types.choice || random.nextBoolean())
-        return when (skill) {
-            Skill.READING -> if (harder(types.typing)) QuestionType.READING_TYPING else QuestionType.READING_CHOICE
-            Skill.WRITING -> if (harder(canDraw(word))) QuestionType.WRITING_DRAWING else QuestionType.WRITING_CHOICE
-            Skill.LISTENING -> if (harder(canDrawHeard(word))) QuestionType.LISTENING_DRAWING else QuestionType.LISTENING_CHOICE
-        }
-    }
-
-    /**
-     * The right spelling plus up to [StudySession.OPTION_COUNT]-1 wrong ones, each the word with one kana swapped:
-     * for a look-alike the learner knows first, then another known kana, then any kana. A swapped kana never sounds
-     * like the original (じ/ぢ would make two options the same reading), and no two options read the same, so the
-     * options work for reading, writing and listening alike.
-     */
-    private fun optionsFor(word: Word): List<WordOption> {
-        val tiers = word.kana.indices.map { i ->
-            val original = word.kana[i]
-            val sameShape = Hiragana.all.filter { it.char.length == original.char.length && !it.soundsLike(original) }
-            val alike = Hiragana.lookAlikesOf(original).filter { it in known && it in sameShape }
-            Triple(i, alike, sameShape)
-        }
-        val candidates = tiers.flatMap { (i, alike, _) -> alike.map { Misread(i, it) } }.shuffled(random) +
-            tiers.flatMap { (i, _, same) -> same.filter { it in known }.map { Misread(i, it) } }.shuffled(random) +
-            tiers.flatMap { (i, _, same) -> same.map { Misread(i, it) } }.shuffled(random)
-        val options = mutableListOf(WordOption(word.kana, null))
-        for (misread in candidates) {
-            if (options.size >= StudySession.OPTION_COUNT) break
-            val swapped = WordOption(word.kana.toMutableList().also { it[misread.position] = misread.readAs }, misread)
-            if (options.any { it.romaji == swapped.romaji } || word.isReadAs(swapped.romaji)) continue
-            options += swapped
-        }
-        return options.shuffled(random)
-    }
+    private fun typeFor(word: Word, type: QuestionType): QuestionType = quiz.typeFor(word, type, drawingEnabled)
 
     private fun addInitialSteps(steps: List<Step>) {
         queue += steps
@@ -260,17 +211,30 @@ class WordSession private constructor(
         const val DEFAULT_LIMIT = 10
         private const val MAX_RETESTS = 2
 
-        private val QuestionType.isChoice: Boolean
-            get() = this == QuestionType.READING_CHOICE || this == QuestionType.WRITING_CHOICE || this == QuestionType.LISTENING_CHOICE
+        private fun hasCards(word: Word, skill: Skill, states: Map<CardId, CardState>): Boolean = WordCards.canAsk(word, skill, states)
 
-        private fun hasCards(word: Word, skill: Skill, states: Map<CardId, CardState>): Boolean =
-            word.kana.all { states.containsKey(CardId(it.id, skill)) }
-
-        /** Readable words, weakest first: lowest reading level among their kana, then the most recently learned. */
-        fun wordsToRead(states: Map<CardId, CardState>, random: Random = Random.Default, words: List<Word> = Words.all): List<Word> {
+        /**
+         * Readable words, weakest first. With [wordStates], a word's own cards come first: a word never asked or with a
+         * weak or due card before a well-known one. Then the lowest reading level among its kana, then the most recently
+         * learned.
+         */
+        fun wordsToRead(
+            states: Map<CardId, CardState>,
+            random: Random = Random.Default,
+            words: List<Word> = Words.all,
+            wordStates: Map<CardId, CardState> = emptyMap(),
+            now: Long = 0,
+        ): List<Word> {
             fun readingCards(w: Word) = w.kana.mapNotNull { states[CardId(it.id, Skill.READING)] }
+            // A word without a card counts as level 0, a due card one level lower than it is.
+            fun wordLevel(w: Word): Int =
+                wordStates[WordCards.id(w, Skill.READING)]?.let { if (it.isDue(now)) it.level - 1 else it.level } ?: 0
             return Words.readable(states, words).shuffled(random).sortedWith(
-                compareBy({ w -> readingCards(w).minOf { it.level } }, { w -> -readingCards(w).maxOf { it.introducedAt } }),
+                compareBy(
+                    { w -> if (wordStates.isEmpty()) 0 else wordLevel(w) },
+                    { w -> readingCards(w).minOf { it.level } },
+                    { w -> -readingCards(w).maxOf { it.introducedAt } },
+                ),
             )
         }
 
@@ -278,7 +242,7 @@ class WordSession private constructor(
          * A session of up to [limit] readable words, or null if the learner can't read any word yet. The skills of
          * [types] take turns, so a session mixes reading, writing and listening (a word is only asked for a skill all
          * its kana have cards for). Within a skill, choice and typing/drawing follow [types] (a random mix when both
-         * are on), as in Practice.
+         * are on), as in Practice. [wordStates] = the word cards to pick by and update (null: words aren't scheduled).
          */
         fun start(
             states: Map<CardId, CardState>,
@@ -289,17 +253,19 @@ class WordSession private constructor(
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
             words: List<Word> = Words.all,
+            wordStates: Map<CardId, CardState>? = null,
+            now: Long = 0,
         ): WordSession? {
-            val chosen = wordsToRead(states, random, words).take(limit)
+            val chosen = wordsToRead(states, random, words, wordStates.orEmpty(), now).take(limit)
             if (chosen.isEmpty()) return null
             val t = if (types.isValid) types else QuestionTypes(listening = types.listening)
-            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, words)
+            val session = WordSession(states.toMutableMap(), wordStates?.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, words)
             val skills = t.skills.toList().shuffled(random)
             session.addInitialSteps(
                 chosen.shuffled(random).mapIndexed { i, word ->
                     // Reading is always among the skills, and the word is readable.
                     val skill = skills.indices.map { skills[(i + it) % skills.size] }.first { hasCards(word, it, states) }
-                    Step(word, session.typeOf(word, skill, t))
+                    Step(word, session.quiz.typeOf(word, skill, t))
                 },
             )
             return session
@@ -308,7 +274,8 @@ class WordSession private constructor(
         /**
          * A session for words the learner picked (the glossary): each readable word of [words] is asked once in every
          * skill of [types] that all its kana have cards for, in random order. Null if none of them can be read yet.
-         * Answers count as in [start]: a right one moves no card, a mix-up resets the kana involved.
+         * Answers count as in [start]: a right one moves no card, a mistake brings the word back sooner and a mix-up
+         * resets the kana involved.
          */
         fun startWith(
             words: Collection<Word>,
@@ -319,13 +286,14 @@ class WordSession private constructor(
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
             allWords: List<Word> = Words.all,
+            wordStates: Map<CardId, CardState>? = null,
         ): WordSession? {
             val readable = words.distinct().filter { Words.isReadable(it, states) }
             if (readable.isEmpty()) return null
             val t = if (types.isValid) types else QuestionTypes(listening = types.listening)
-            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, allWords)
+            val session = WordSession(states.toMutableMap(), wordStates?.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, allWords)
             val steps = readable.flatMap { word ->
-                Skill.entries.filter { it in t.skills && hasCards(word, it, states) }.map { Step(word, session.typeOf(word, it, t)) }
+                Skill.entries.filter { it in t.skills && hasCards(word, it, states) }.map { Step(word, session.quiz.typeOf(word, it, t)) }
             }
             session.addInitialSteps(steps.shuffled(random))
             return session

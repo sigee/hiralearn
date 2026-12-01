@@ -104,6 +104,7 @@ private fun HiraLearnNavHost(container: AppContainer) {
                 viewModel = viewModel(factory = SessionViewModel.factory(mode, container)),
                 onExit = back,
                 onReadWords = { nav.navigate("words") { popUpTo("home") } },
+                onEditWord = editWord,
             )
         }
         composable("words") {

@@ -36,6 +36,25 @@ data class CardEntity(
 )
 
 /**
+ * Current spaced-repetition state of one (word, skill), like [CardEntity] for kana. Word ids are permanent
+ * (see `Words.kt`), so they are safe keys for a future sync too.
+ */
+@Entity(tableName = "word_cards", primaryKeys = ["wordId", "skill"])
+data class WordCardEntity(
+    val wordId: String,
+    val skill: Skill,
+    val level: Int,
+    val dueAt: Long,
+    val introducedAt: Long,
+    val lastReviewedAt: Long?,
+    val timesCorrect: Int,
+    val timesWrong: Int,
+    val lapses: Int,
+    /** For future sync: last-writer-wins per card. */
+    val updatedAt: Long,
+)
+
+/**
  * Append-only log of every answer. Ids are UUIDs, so logs from several devices can be merged
  * without conflicts; [syncedAt] stays null until a future sync uploads the event.
  */
@@ -50,6 +69,8 @@ data class ReviewEventEntity(
     val mode: SessionMode,
     val answeredAt: Long,
     val syncedAt: Long? = null,
+    /** The word a mix-up was found in, if it was a word question. */
+    val wordId: String? = null,
 )
 
 /** The columns of a review event that matter for confusions. */
@@ -68,6 +89,18 @@ abstract class ProgressDao {
 
     @Upsert
     abstract suspend fun upsertCards(cards: List<CardEntity>)
+
+    @Query("SELECT * FROM word_cards")
+    abstract fun observeWordCards(): Flow<List<WordCardEntity>>
+
+    @Query("SELECT * FROM word_cards")
+    abstract suspend fun wordCards(): List<WordCardEntity>
+
+    @Upsert
+    abstract suspend fun upsertWordCards(cards: List<WordCardEntity>)
+
+    @Query("DELETE FROM word_cards")
+    abstract suspend fun deleteWordCards()
 
     /** Adds cards that don't exist yet; an existing card (maybe just answered) is never overwritten. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -95,6 +128,9 @@ abstract class ProgressDao {
     @Query("UPDATE cards SET dueAt = :now, updatedAt = :now")
     abstract suspend fun makeAllDue(now: Long): Int
 
+    @Query("UPDATE word_cards SET dueAt = :now, updatedAt = :now")
+    abstract suspend fun makeAllWordsDue(now: Long): Int
+
     @Query("DELETE FROM cards")
     abstract suspend fun deleteCards()
 
@@ -102,24 +138,27 @@ abstract class ProgressDao {
     abstract suspend fun deleteEvents()
 
     @Transaction
-    open suspend fun save(cards: List<CardEntity>, events: List<ReviewEventEntity>) {
+    open suspend fun save(cards: List<CardEntity>, events: List<ReviewEventEntity>, wordCards: List<WordCardEntity> = emptyList()) {
         if (cards.isNotEmpty()) upsertCards(cards)
+        if (wordCards.isNotEmpty()) upsertWordCards(wordCards)
         if (events.isNotEmpty()) insertEvents(events)
     }
 
     @Transaction
     open suspend fun deleteAll() {
         deleteCards()
+        deleteWordCards()
         deleteEvents()
     }
 }
 
 @Database(
-    entities = [CardEntity::class, ReviewEventEntity::class, CustomWordEntity::class, WordMeaningEntity::class],
-    version = 2,
+    entities = [CardEntity::class, ReviewEventEntity::class, CustomWordEntity::class, WordMeaningEntity::class, WordCardEntity::class],
+    version = 3,
     exportSchema = true,
     // 2: the learner's own words and meanings (two new tables, nothing else changes).
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // 3: word cards, and the word of a mix-up found in a word.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class HiraLearnDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao

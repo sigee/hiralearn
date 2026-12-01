@@ -301,7 +301,7 @@ class WordSessionTest {
             update.cards,
         )
         assertEquals(
-            listOf(ReviewEvent("e0", target.id, Skill.READING, QuestionType.READING_CHOICE, false, misread.readAs.id, SessionMode.WORDS, 1_000)),
+            listOf(ReviewEvent("e0", target.id, Skill.READING, QuestionType.READING_CHOICE, false, misread.readAs.id, SessionMode.WORDS, 1_000, q.word.id)),
             update.events,
         )
         // The word comes back 4th, a word with the misread kana 6th, one with the other kana 8th.

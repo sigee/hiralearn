@@ -59,6 +59,7 @@ import hu.sigee.hiralearn.core.Scheduler
 import hu.sigee.hiralearn.core.Skill
 import hu.sigee.hiralearn.core.StudySession
 import hu.sigee.hiralearn.core.Word
+import hu.sigee.hiralearn.core.WordCards
 import hu.sigee.hiralearn.core.WordSession
 import hu.sigee.hiralearn.core.Words
 import hu.sigee.hiralearn.ui.ink.HangingScroll
@@ -112,10 +113,20 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         ticker,
         container.questionTypes,
         container.progress.confusions(ticker),
-        container.words.all,
-    ) { cards, now, types, confusions, words ->
+        // The words (bundled and the learner's own) with their cards, as one flow: combine takes five typed flows.
+        container.words.all.combine(container.progress.wordCards, ::Pair),
+    ) { cards, now, types, confusions, (words, wordCards) ->
         // Skills that aren't asked (listening without a Japanese voice) neither count as due nor colour the kana.
-        build(cards.filterKeys { it.skill in types.skills }, cards, now, words).copy(confusions = confusions)
+        val asked = cards.filterKeys { it.skill in types.skills }
+        val home = build(asked, cards, now, words)
+        // Words wait in Review too.
+        val dueWords = WordCards.due(asked, wordCards, now, types.skills, words)
+        val nextWord = WordCards.practice(asked, wordCards, now, types.skills, words).minOfOrNull { it.dueAt }
+        home.copy(
+            confusions = confusions,
+            dueCount = home.dueCount + dueWords.size,
+            nextDueAt = listOfNotNull(home.nextDueAt, nextWord).minOrNull(),
+        )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

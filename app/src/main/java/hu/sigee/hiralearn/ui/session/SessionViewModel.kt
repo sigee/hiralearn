@@ -15,6 +15,8 @@ import hu.sigee.hiralearn.core.SessionSummary
 import hu.sigee.hiralearn.core.SessionUpdate
 import hu.sigee.hiralearn.core.StudySession
 import hu.sigee.hiralearn.core.Task
+import hu.sigee.hiralearn.core.WordAnswer
+import hu.sigee.hiralearn.core.WordEvaluation
 import kotlinx.coroutines.Dispatchers
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +37,8 @@ sealed interface SessionUiState {
 
     /**
      * @param stepKey changes with every step, so per-question UI state (typed text, strokes) resets.
-     * @param evaluation set once the learner answered and feedback is shown.
+     * @param evaluation set once the learner answered a kana question and feedback is shown.
+     * @param wordEvaluation the same for a word question ([Task.WordTask]).
      */
     data class Active(
         val mode: SessionMode,
@@ -43,6 +46,7 @@ sealed interface SessionUiState {
         val stepKey: Int,
         val progress: Float,
         val evaluation: Evaluation?,
+        val wordEvaluation: WordEvaluation?,
         val canSkipDrawing: Boolean,
     ) : SessionUiState
 
@@ -56,6 +60,7 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
     private var session: StudySession? = null
     private var stepKey = 0
     private var evaluation: Evaluation? = null
+    private var wordEvaluation: WordEvaluation? = null
     private val autoAdvance = AutoAdvanceTimer(viewModelScope)
     private val saveLock = Mutex()
 
@@ -66,16 +71,20 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
             val strokes = withContext(Dispatchers.Default) { container.strokes }
             val types = container.questionTypesNow()
             val states = if (types.listening) container.progress.addMissingListeningCards(container.clock()) else container.progress.snapshot()
+            val wordCards = container.progress.wordSnapshot()
+            val allWords = container.words.allSnapshot()
             session = when (mode) {
                 SessionMode.LEARN -> StudySession.learn(
                     states,
                     strokes,
                     drawingEnabled = types.drawing,
                     listeningEnabled = types.listening,
-                    words = container.words.allSnapshot(),
+                    words = allWords,
                 )
-                SessionMode.REVIEW -> StudySession.review(states, strokes, now = container.clock(), types = types)
-                SessionMode.PRACTICE -> StudySession.practice(states, strokes, now = container.clock(), types = types)
+                SessionMode.REVIEW ->
+                    StudySession.review(states, strokes, now = container.clock(), types = types, wordStates = wordCards, words = allWords)
+                SessionMode.PRACTICE ->
+                    StudySession.practice(states, strokes, now = container.clock(), types = types, wordStates = wordCards, words = allWords)
                 // Words have their own screen (WordSessionViewModel).
                 SessionMode.WORDS -> null
                 SessionMode.DRILL -> StudySession.drill(states, strokes, container.progress.confusionsSnapshot(container.clock()))
@@ -101,20 +110,32 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
         autoAdvance.schedule(AutoAdvance.delayAfter(result.correct, container.settings.autoAdvance.value)) { onContinue() }
     }
 
+    fun onWordAnswer(answer: WordAnswer) {
+        val s = session ?: return
+        if (wordEvaluation != null || s.current !is Task.WordTask) return
+        val result = s.evaluateWord(answer)
+        wordEvaluation = result
+        publish()
+        autoAdvance.schedule(AutoAdvance.delayAfter(result.correct, container.settings.autoAdvance.value)) { onContinue() }
+    }
+
     /** Moves on after feedback. [acceptAsCorrect] = "I was right" (typo or handwriting misread). */
     fun onContinue(acceptAsCorrect: Boolean = false) {
         autoAdvance.cancel()
         val s = session ?: return
-        val result = evaluation ?: return
+        val update = evaluation?.let { s.commit(it, container.clock(), acceptAsCorrect) }
+            ?: wordEvaluation?.let { s.commitWord(it, container.clock(), acceptAsCorrect) }
+            ?: return
         evaluation = null
-        save(s.commit(result, container.clock(), acceptAsCorrect))
+        wordEvaluation = null
+        save(update)
         stepKey++
         publish()
     }
 
     fun onSkipDrawing() {
         val s = session ?: return
-        if (evaluation != null) return
+        if (evaluation != null || wordEvaluation != null) return
         s.disableDrawing()
         stepKey++
         publish()
@@ -125,7 +146,7 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
         _state.value = when {
             s == null -> SessionUiState.Empty(mode)
             s.isFinished -> SessionUiState.Finished(s.summary)
-            else -> SessionUiState.Active(mode, s.current!!, stepKey, s.progress, evaluation, s.canSkipDrawing)
+            else -> SessionUiState.Active(mode, s.current!!, stepKey, s.progress, evaluation, wordEvaluation, s.canSkipDrawing)
         }
     }
 

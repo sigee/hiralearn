@@ -63,6 +63,7 @@ import hu.sigee.hiralearn.core.SessionSummary
 import hu.sigee.hiralearn.core.Skill
 import hu.sigee.hiralearn.core.Stroke
 import hu.sigee.hiralearn.core.Task
+import hu.sigee.hiralearn.core.Word
 import hu.sigee.hiralearn.ui.components.DrawingPad
 import hu.sigee.hiralearn.ui.components.drawingFeedback
 import hu.sigee.hiralearn.ui.components.SoundButton
@@ -73,9 +74,10 @@ import hu.sigee.hiralearn.ui.ink.washiPaper
 import hu.sigee.hiralearn.ui.theme.KanaFont
 import hu.sigee.hiralearn.ui.theme.LocalInkColors
 import hu.sigee.hiralearn.ui.words.WordList
+import hu.sigee.hiralearn.ui.words.WordQuestionView
 
 @Composable
-fun SessionScreen(viewModel: SessionViewModel, onExit: () -> Unit, onReadWords: () -> Unit) {
+fun SessionScreen(viewModel: SessionViewModel, onExit: () -> Unit, onReadWords: () -> Unit, onEditWord: (Word) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize().washiPaper(seed = 31), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -109,6 +111,16 @@ fun SessionScreen(viewModel: SessionViewModel, onExit: () -> Unit, onReadWords: 
                             onAnswer = viewModel::onAnswer,
                             onSkipDrawing = viewModel::onSkipDrawing,
                             onContinue = viewModel::onContinue,
+                        )
+                        is Task.WordTask -> WordQuestionView(
+                            question = task.question,
+                            evaluation = s.wordEvaluation,
+                            canSkipDrawing = s.canSkipDrawing,
+                            onAnswer = viewModel::onWordAnswer,
+                            onSkipDrawing = viewModel::onSkipDrawing,
+                            onContinue = viewModel::onContinue,
+                            onEditWord = onEditWord,
+                            isNew = task.isNew,
                         )
                     }
                 }
@@ -398,6 +410,12 @@ private fun Summary(summary: SessionSummary, onExit: () -> Unit, onReadWords: ()
                 KanaRow(summary.troublesome, ink.vermilion.copy(alpha = 0.85f))
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.needs_practice_hint), style = MaterialTheme.typography.bodyMedium)
+            }
+            if (summary.missedWords.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                Text(stringResource(R.string.missed_words), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                WordList(summary.missedWords)
             }
         }
         if (summary.newWords.isNotEmpty()) {

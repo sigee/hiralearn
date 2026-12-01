@@ -63,13 +63,14 @@ class WordSessionViewModel(private val container: AppContainer, private val word
             val strokes = withContext(Dispatchers.Default) { container.strokes }
             val types = container.questionTypesNow()
             val states = if (types.listening) container.progress.addMissingListeningCards(container.clock()) else container.progress.snapshot()
+            val wordCards = container.progress.wordSnapshot()
             val words = container.words.allSnapshot()
             val byId = words.associateBy { it.id }
             val chosen = wordIds.mapNotNull { byId[it] }
             session = if (wordIds.isEmpty()) {
-                WordSession.start(states, strokes, types, words = words)
+                WordSession.start(states, strokes, types, words = words, wordStates = wordCards, now = container.clock())
             } else {
-                WordSession.startWith(chosen, states, strokes, types, allWords = words)
+                WordSession.startWith(chosen, states, strokes, types, allWords = words, wordStates = wordCards)
             }
             publish()
         }
