@@ -67,7 +67,13 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
             val types = container.questionTypesNow()
             val states = if (types.listening) container.progress.addMissingListeningCards(container.clock()) else container.progress.snapshot()
             session = when (mode) {
-                SessionMode.LEARN -> StudySession.learn(states, strokes, drawingEnabled = types.drawing, listeningEnabled = types.listening)
+                SessionMode.LEARN -> StudySession.learn(
+                    states,
+                    strokes,
+                    drawingEnabled = types.drawing,
+                    listeningEnabled = types.listening,
+                    words = container.words.allSnapshot(),
+                )
                 SessionMode.REVIEW -> StudySession.review(states, strokes, now = container.clock(), types = types)
                 SessionMode.PRACTICE -> StudySession.practice(states, strokes, now = container.clock(), types = types)
                 // Words have their own screen (WordSessionViewModel).

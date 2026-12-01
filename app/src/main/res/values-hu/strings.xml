@@ -419,4 +419,27 @@
     <string name="word_jisho">szótár</string>
     <string name="word_sanbyaku">háromszáz</string>
     <string name="word_pyonpyon">szökdécselve</string>
+    <string name="meaning_language">hu</string>
+    <string name="add_word">Szó hozzáadása</string>
+    <string name="edit_word">Szó szerkesztése</string>
+    <string name="glossary_add_hint">Saját szavakat a + gombbal adhatsz hozzá. A ceruzával egy szó jelentését módosíthatod.</string>
+    <string name="word_input">Szó (hiragana vagy rōmaji)</string>
+    <string name="word_check_empty">Írd be a szót hiraganával, vagy rōmajival, és átírjuk.</string>
+    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított hiragana (kis tsu, hosszú magánhangzó jele és katakana nélkül).</string>
+    <string name="word_check_too_long">Egy szó legfeljebb %1$d kanából állhat.</string>
+    <string name="word_check_duplicate">%1$s már szerepel a szószedetben.</string>
+    <string name="meanings_title">Jelentés</string>
+    <string name="meanings_hint">Töltsd ki azokat a nyelveket, amelyeket ismersz. Ahol hiányzik, egy másik nyelvű jelentés jelenik meg a nyelv kódjával.</string>
+    <string name="meaning_needed">Adj meg jelentést legalább egy nyelven.</string>
+    <string name="save">Mentés</string>
+    <string name="delete_word">Szó törlése</string>
+    <string name="delete_word_title">Törlöd ezt: %1$s?</string>
+    <string name="delete_word_text">A szó kikerül a szószedetből. Amit a kanáiról tanultál, megmarad.</string>
+    <string name="delete">Törlés</string>
+    <string name="restore_meanings">Eredeti jelentések visszaállítása</string>
+    <string name="bundled_word_note">Ez a szó az alkalmazással érkezett: a jelentését módosíthatod, az írását nem.</string>
+    <string name="no_meaning">Ezen a nyelven még nincs jelentése</string>
+    <string name="add_meaning">Jelentés hozzáadása</string>
+    <string name="missing_meaning_filter">Hiányzó jelentés (%1$d)</string>
+    <string name="my_word_locked">Akkor olvasható, ha megtanultad: %1$s</string>
 </resources>

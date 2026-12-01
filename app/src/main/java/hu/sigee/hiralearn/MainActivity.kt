@@ -19,6 +19,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import hu.sigee.hiralearn.ui.LocalUserMeanings
+import hu.sigee.hiralearn.ui.words.WordEditorScreen
+import hu.sigee.hiralearn.ui.words.WordEditorViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -55,8 +59,9 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
+            val meanings by container.meanings.collectAsStateWithLifecycle()
             HiraLearnTheme(dark = dark) {
-                HiraLearnNavHost(container)
+                CompositionLocalProvider(LocalUserMeanings provides meanings) { HiraLearnNavHost(container) }
             }
         }
     }
@@ -67,6 +72,7 @@ private fun HiraLearnNavHost(container: AppContainer) {
     val nav = rememberNavController()
     // Guard against double taps popping the start destination and leaving a blank screen.
     val back: () -> Unit = { if (nav.previousBackStackEntry != null) nav.popBackStack() }
+    val editWord: (hu.sigee.hiralearn.core.Word) -> Unit = { nav.navigate("word/" + Uri.encode(it.id)) }
     // Pages slide in and out like sheets of paper.
     val paper = tween<IntOffset>(380, easing = FastOutSlowInEasing)
     val fade = tween<Float>(300)
@@ -101,18 +107,27 @@ private fun HiraLearnNavHost(container: AppContainer) {
             )
         }
         composable("words") {
-            WordSessionScreen(viewModel = viewModel(factory = WordSessionViewModel.factory(container)), onExit = back)
+            WordSessionScreen(viewModel = viewModel(factory = WordSessionViewModel.factory(container)), onExit = back, onEditWord = editWord)
         }
         composable("words/{ids}") { entry ->
             val ids = entry.arguments?.getString("ids").orEmpty().split(",").filter { it.isNotEmpty() }
-            WordSessionScreen(viewModel = viewModel(factory = WordSessionViewModel.factory(container, ids)), onExit = back)
+            WordSessionScreen(viewModel = viewModel(factory = WordSessionViewModel.factory(container, ids)), onExit = back, onEditWord = editWord)
         }
         composable("glossary") {
             GlossaryScreen(
                 viewModel = viewModel(factory = GlossaryViewModel.factory(container)),
                 onPractice = { words -> nav.navigate("words/" + words.joinToString(",") { Uri.encode(it.id) }) },
+                onEdit = editWord,
+                onAdd = { nav.navigate("word-new") },
                 onBack = back,
             )
+        }
+        composable("word-new") {
+            WordEditorScreen(viewModel = viewModel(factory = WordEditorViewModel.factory(container, null)), onDone = back)
+        }
+        composable("word/{id}") { entry ->
+            val id = entry.arguments?.getString("id").orEmpty()
+            WordEditorScreen(viewModel = viewModel(factory = WordEditorViewModel.factory(container, id)), onDone = back)
         }
         composable("chart") {
             KanaChartScreen(

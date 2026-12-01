@@ -419,4 +419,27 @@
     <string name="word_jisho">Wörterbuch</string>
     <string name="word_sanbyaku">dreihundert</string>
     <string name="word_pyonpyon">hüpfend</string>
+    <string name="meaning_language">de</string>
+    <string name="add_word">Wort hinzufügen</string>
+    <string name="edit_word">Wort bearbeiten</string>
+    <string name="glossary_add_hint">Mit + fügst du eigene Wörter hinzu. Mit dem Stift änderst du die Bedeutung eines Wortes.</string>
+    <string name="word_input">Wort (Hiragana oder Rōmaji)</string>
+    <string name="word_check_empty">Gib das Wort in Hiragana ein, oder in Rōmaji, dann wird es umgewandelt.</string>
+    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Hiragana aus den Lektionen (kein kleines Tsu, kein Längenstrich, keine Katakana).</string>
+    <string name="word_check_too_long">Ein Wort darf höchstens %1$d Kana haben.</string>
+    <string name="word_check_duplicate">%1$s steht schon in der Wörterliste.</string>
+    <string name="meanings_title">Bedeutung</string>
+    <string name="meanings_hint">Fülle die Sprachen aus, die du kennst. Wo eine fehlt, wird die Bedeutung in einer anderen Sprache mit ihrem Sprachkürzel gezeigt.</string>
+    <string name="meaning_needed">Gib eine Bedeutung in mindestens einer Sprache an.</string>
+    <string name="save">Speichern</string>
+    <string name="delete_word">Wort löschen</string>
+    <string name="delete_word_title">%1$s löschen?</string>
+    <string name="delete_word_text">Das Wort verschwindet aus der Wörterliste. Was du über seine Kana gelernt hast, bleibt.</string>
+    <string name="delete">Löschen</string>
+    <string name="restore_meanings">Ursprüngliche Bedeutungen wiederherstellen</string>
+    <string name="bundled_word_note">Dieses Wort gehört zur App: Du kannst seine Bedeutungen ändern, aber nicht seine Schreibweise.</string>
+    <string name="no_meaning">In dieser Sprache noch ohne Bedeutung</string>
+    <string name="add_meaning">Bedeutung hinzufügen</string>
+    <string name="missing_meaning_filter">Ohne Bedeutung (%1$d)</string>
+    <string name="my_word_locked">Lesbar, sobald du %1$s gelernt hast</string>
 </resources>

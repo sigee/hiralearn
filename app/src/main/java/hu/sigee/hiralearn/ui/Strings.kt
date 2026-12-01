@@ -2,6 +2,8 @@ package hu.sigee.hiralearn.ui
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -10,6 +12,9 @@ import hu.sigee.hiralearn.core.KanaGroup
 import hu.sigee.hiralearn.core.Lesson
 import hu.sigee.hiralearn.core.Scheduler
 import hu.sigee.hiralearn.core.Word
+import hu.sigee.hiralearn.data.Meaning
+import hu.sigee.hiralearn.data.MeaningLanguages
+import hu.sigee.hiralearn.data.UserMeanings
 
 /** Localised lesson name; core keeps only English titles, the app translates by lesson index. */
 @Composable
@@ -29,12 +34,31 @@ fun formatDuration(ms: Long): String {
     }
 }
 
-/** Localised meaning of a word; core keeps only the word, the app translates by word id. */
+/** The learner's own word meanings, provided once for the whole app (see MainActivity). */
+val LocalUserMeanings = staticCompositionLocalOf<UserMeanings> { emptyMap() }
+
+/**
+ * The meaning of a word in the app language: the learner's own, else the bundled translation (core keeps only the word,
+ * the app translates by word id), else the learner's meaning in another language. Null if it has none.
+ */
 @Composable
-fun wordMeaning(word: Word): String = wordMeanings[word.id]?.let { stringResource(it) }.orEmpty()
+fun wordMeaningOf(word: Word): Meaning? = wordMeaningOf(word, LocalContext.current.resources, LocalUserMeanings.current)
+
+fun wordMeaningOf(word: Word, resources: Resources, meanings: UserMeanings): Meaning? =
+    MeaningLanguages.resolve(resources.getString(R.string.meaning_language), meanings[word.id].orEmpty(), bundledMeaning(word.id, resources))
+
+/** The meaning as shown: a borrowed one ends with its language, "cat (EN)"; empty if the word has none. */
+@Composable
+fun wordMeaning(word: Word): String = wordMeaning(word, LocalContext.current.resources, LocalUserMeanings.current)
 
 /** [wordMeaning] outside composition (e.g. to search the glossary). */
-fun wordMeaning(word: Word, resources: Resources): String = wordMeanings[word.id]?.let { resources.getString(it) }.orEmpty()
+fun wordMeaning(word: Word, resources: Resources, meanings: UserMeanings): String {
+    val m = wordMeaningOf(word, resources, meanings) ?: return ""
+    return m.borrowedFrom?.let { resources.getString(R.string.meaning_borrowed, m.text, it.uppercase()) } ?: m.text
+}
+
+/** The bundled meaning of a bundled word in the language of [resources]; null for the learner's words. */
+fun bundledMeaning(wordId: String, resources: Resources): String? = wordMeanings[wordId]?.let { resources.getString(it) }
 
 /** Word id → its meaning. A new word in core needs an entry here and a `word_<id>` string in every language. */
 private val wordMeanings: Map<String, Int> = mapOf(

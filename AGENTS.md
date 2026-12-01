@@ -54,6 +54,10 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
   kana with new ids; never rename or reuse existing ones.
 - **Word ids are permanent** too (`Words.kt`). A new word needs only catalogue kana (no っ or ー), a `word_<id>` string in
   every language, and an entry in `wordMeanings` (`ui/Strings.kt`).
+- **The learner's own words** live in Room (`custom_words`, ids `my-<uuid>`, soft-deleted), and their meanings (also
+  overrides of bundled meanings) in `word_meanings`, one row per word and language (empty text = cleared). Anything that
+  lists or asks words must use `WordRepository.all` / `allSnapshot()`, not `Words.all`, and show meanings via
+  `wordMeaning` / `wordMeaningOf`, which fall back to another language's meaning with its code (`MeaningLanguages`).
 - **Core behaviour the user asked for (keep it):**
   - a new kana is introduced first, then tested;
   - a right answer pushes the next review further out;

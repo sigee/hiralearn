@@ -14,7 +14,6 @@ import hu.sigee.hiralearn.core.WordEvaluation
 import hu.sigee.hiralearn.core.WordQuestion
 import hu.sigee.hiralearn.core.WordSession
 import hu.sigee.hiralearn.core.WordSummary
-import hu.sigee.hiralearn.core.Words
 import hu.sigee.hiralearn.ui.session.AutoAdvanceTimer
 import kotlinx.coroutines.Dispatchers
 
@@ -64,8 +63,14 @@ class WordSessionViewModel(private val container: AppContainer, private val word
             val strokes = withContext(Dispatchers.Default) { container.strokes }
             val types = container.questionTypesNow()
             val states = if (types.listening) container.progress.addMissingListeningCards(container.clock()) else container.progress.snapshot()
-            val chosen = wordIds.mapNotNull { Words.byId(it) }
-            session = if (wordIds.isEmpty()) WordSession.start(states, strokes, types) else WordSession.startWith(chosen, states, strokes, types)
+            val words = container.words.allSnapshot()
+            val byId = words.associateBy { it.id }
+            val chosen = wordIds.mapNotNull { byId[it] }
+            session = if (wordIds.isEmpty()) {
+                WordSession.start(states, strokes, types, words = words)
+            } else {
+                WordSession.startWith(chosen, states, strokes, types, allWords = words)
+            }
             publish()
         }
     }
