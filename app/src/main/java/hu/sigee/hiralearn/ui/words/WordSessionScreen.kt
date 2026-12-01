@@ -90,9 +90,10 @@ import hu.sigee.hiralearn.ui.session.StampedSeal
 import hu.sigee.hiralearn.ui.theme.KanaFont
 import hu.sigee.hiralearn.ui.theme.LocalInkColors
 import hu.sigee.hiralearn.ui.wordMeaning
+import hu.sigee.hiralearn.ui.wordMeaningOf
 
 @Composable
-fun WordSessionScreen(viewModel: WordSessionViewModel, onExit: () -> Unit) {
+fun WordSessionScreen(viewModel: WordSessionViewModel, onExit: () -> Unit, onEditWord: (Word) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize().washiPaper(seed = 37), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -116,7 +117,7 @@ fun WordSessionScreen(viewModel: WordSessionViewModel, onExit: () -> Unit) {
                 }
                 is WordUiState.Finished -> Summary(s.summary, onExit)
                 is WordUiState.Active -> key(s.stepKey) {
-                    Question(s.question, s.evaluation, s.canSkipDrawing, viewModel::onAnswer, viewModel::onSkipDrawing, viewModel::onContinue)
+                    Question(s.question, s.evaluation, s.canSkipDrawing, viewModel::onAnswer, viewModel::onSkipDrawing, viewModel::onContinue, onEditWord)
                 }
             }
         }
@@ -146,6 +147,7 @@ private fun Question(
     onAnswer: (WordAnswer) -> Unit,
     onSkipDrawing: () -> Unit,
     onContinue: (Boolean) -> Unit,
+    onEditWord: (Word) -> Unit,
 ) {
     val answered = evaluation != null
     Column(Modifier.fillMaxSize()) {
@@ -165,7 +167,7 @@ private fun Question(
             }
             if (!answered) TextButton(onClick = { onAnswer(WordAnswer.DontKnow) }) { Text(stringResource(R.string.dont_know)) }
         }
-        if (evaluation != null) Feedback(evaluation, onContinue)
+        if (evaluation != null) Feedback(evaluation, onContinue, onEditWord)
     }
 }
 
@@ -187,7 +189,8 @@ private fun Prompt(question: WordQuestion, evaluation: WordEvaluation?) {
         Skill.READING -> WordText(word, misreadPosition = evaluation?.misread?.position, fontSize = wordSize(word), color = ink.ink)
         Skill.WRITING -> {
             Text(word.romaji, fontSize = 44.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-            Text(stringResource(R.string.word_means, wordMeaning(word)), style = MaterialTheme.typography.bodyLarge)
+            val meaning = wordMeaning(word)
+            if (meaning.isNotEmpty()) Text(stringResource(R.string.word_means, meaning), style = MaterialTheme.typography.bodyLarge)
         }
         // Only the sound: the word, its rōmaji or its meaning on screen would give the answer away or hint at it.
         Skill.LISTENING -> SoundButton(word.text, word.id, Modifier.padding(vertical = 10.dp), size = 96.dp, autoPlay = true, seed = 23)
@@ -330,7 +333,7 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
 }
 
 @Composable
-private fun Feedback(evaluation: WordEvaluation, onContinue: (Boolean) -> Unit) {
+private fun Feedback(evaluation: WordEvaluation, onContinue: (Boolean) -> Unit, onEditWord: (Word) -> Unit) {
     val ink = LocalInkColors.current
     val word = evaluation.question.word
     val ok = evaluation.correct
@@ -344,7 +347,16 @@ private fun Feedback(evaluation: WordEvaluation, onContinue: (Boolean) -> Unit) 
                 Spacer(Modifier.width(8.dp))
                 SoundButton(word.text, word.id, size = 36.dp, seed = 29)
             }
-            Text(stringResource(R.string.word_means, wordMeaning(word)), style = MaterialTheme.typography.bodyLarge)
+            val meaning = wordMeaningOf(word)
+            if (meaning != null) Text(stringResource(R.string.word_means, wordMeaning(word)), style = MaterialTheme.typography.bodyLarge)
+            // No meaning in the app language: this is when the learner notices, so offer to add it right here.
+            if (meaning == null || meaning.borrowedFrom != null) {
+                TextButton(onClick = { onEditWord(word) }) {
+                    Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.add_meaning))
+                }
+            }
         },
         details = {
             val target = evaluation.misreadKana
@@ -433,7 +445,8 @@ fun WordList(words: List<Word>, modifier: Modifier = Modifier) {
         words.forEach { w ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(w.text, fontFamily = KanaFont, fontSize = 26.sp, color = ink.ink)
-                Text("  " + w.romaji + " · " + wordMeaning(w), style = MaterialTheme.typography.bodyMedium)
+                val meaning = wordMeaning(w)
+                Text("  " + w.romaji + (if (meaning.isEmpty()) "" else " · " + meaning), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

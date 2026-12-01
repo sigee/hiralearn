@@ -112,13 +112,14 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         ticker,
         container.questionTypes,
         container.progress.confusions(ticker),
-    ) { cards, now, types, confusions ->
+        container.words.all,
+    ) { cards, now, types, confusions, words ->
         // Skills that aren't asked (listening without a Japanese voice) neither count as due nor colour the kana.
-        build(cards.filterKeys { it.skill in types.skills }, cards, now).copy(confusions = confusions)
+        build(cards.filterKeys { it.skill in types.skills }, cards, now, words).copy(confusions = confusions)
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    private fun build(cards: Map<CardId, CardState>, allCards: Map<CardId, CardState>, now: Long): HomeUiState {
+    private fun build(cards: Map<CardId, CardState>, allCards: Map<CardId, CardState>, now: Long, words: List<Word>): HomeUiState {
         val due = StudySession.dueCards(cards, now)
         val newKana = StudySession.nextNewKana(allCards)
         val weakest = cards.values.minWithOrNull(compareBy({ it.level }, { it.dueAt }))
@@ -138,9 +139,9 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
                 }
             },
             featured = featuredId?.let { Hiragana.byId(it) } ?: newKana.firstOrNull(),
-            readableWords = Words.readable(cards).size,
+            readableWords = Words.readable(cards, words).size,
             // A fixed seed keeps the sample steady between ticks.
-            sampleWords = WordSession.wordsToRead(cards, Random(cards.size)).take(SAMPLE_WORDS),
+            sampleWords = WordSession.wordsToRead(cards, Random(cards.size), words).take(SAMPLE_WORDS),
         )
     }
 

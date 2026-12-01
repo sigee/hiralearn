@@ -2,12 +2,17 @@ package hu.sigee.hiralearn
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
+import java.util.Locale
 import hu.sigee.hiralearn.audio.KanaVoice
 import hu.sigee.hiralearn.core.QuestionTypes
 import hu.sigee.hiralearn.core.StrokeLibrary
 import hu.sigee.hiralearn.data.HiraLearnDatabase
 import hu.sigee.hiralearn.data.ProgressRepository
 import hu.sigee.hiralearn.data.SettingsStore
+import hu.sigee.hiralearn.data.UserMeanings
+import hu.sigee.hiralearn.data.WordRepository
 import hu.sigee.hiralearn.reminder.ReviewReminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +49,18 @@ class HiraLearnApplication : Application() {
 
 /** Manual dependency container; small enough that a DI framework isn't worth it. */
 class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
     /** Outlives screens, so saving progress is never cancelled when the user leaves a session. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val clock: () -> Long = System::currentTimeMillis
 
     private val database by lazy { HiraLearnDatabase.create(context) }
     val progress by lazy { ProgressRepository(database.progressDao()) }
+    val words by lazy { WordRepository(database.wordDao(), clock) }
+
+    /** The learner's own word meanings, kept loaded: every screen that shows a word shows its meaning. */
+    val meanings: StateFlow<UserMeanings> by lazy { words.meanings.stateIn(appScope, SharingStarted.Eagerly, emptyMap()) }
     val settings = SettingsStore(context)
     val strokes: StrokeLibrary by lazy { StrokeLibrary.loadBundled() }
     val voice = KanaVoice(context)
@@ -58,6 +69,12 @@ class AppContainer(context: Context) {
     val questionTypes: StateFlow<QuestionTypes> =
         combine(settings.questionTypes, voice.status, ::effectiveTypes)
             .stateIn(appScope, SharingStarted.Eagerly, effectiveTypes(settings.questionTypes.value, voice.status.value))
+
+    /** The app's resources in another [language] (en, hu, de), e.g. for a word's bundled meanings in every language. */
+    fun resourcesIn(language: String): Resources {
+        val config = Configuration(appContext.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+        return appContext.createConfigurationContext(config).resources
+    }
 
     /** [questionTypes] as of right now, without waiting for the flow to catch up. */
     fun questionTypesNow(): QuestionTypes = effectiveTypes(settings.questionTypes.value, voice.status.value)

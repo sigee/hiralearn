@@ -68,6 +68,8 @@ class WordSession private constructor(
     private val scheduler: Scheduler,
     private val random: Random,
     private val newEventId: () -> String,
+    /** Every word that may be asked: other words with a mixed-up kana come from here. */
+    private val words: List<Word>,
 ) {
     private data class Step(val word: Word, val type: QuestionType)
 
@@ -182,7 +184,7 @@ class WordSession private constructor(
 
     /** Another word containing [kana] that can be asked for [skill], preferring words not asked yet. */
     private fun wordWith(kana: Kana, skill: Skill, except: Word): Word? {
-        val candidates = Words.all.filter { w -> w != except && kana in w.kana && Words.isReadable(w, states) && hasCards(w, skill, states) }
+        val candidates = words.filter { w -> w != except && kana in w.kana && Words.isReadable(w, states) && hasCards(w, skill, states) }
         return candidates.filter { it.id !in asked && queue.none { s -> s.word == it } }.randomOrNull(random)
             ?: candidates.randomOrNull(random)
     }
@@ -265,9 +267,9 @@ class WordSession private constructor(
             word.kana.all { states.containsKey(CardId(it.id, skill)) }
 
         /** Readable words, weakest first: lowest reading level among their kana, then the most recently learned. */
-        fun wordsToRead(states: Map<CardId, CardState>, random: Random = Random.Default): List<Word> {
+        fun wordsToRead(states: Map<CardId, CardState>, random: Random = Random.Default, words: List<Word> = Words.all): List<Word> {
             fun readingCards(w: Word) = w.kana.mapNotNull { states[CardId(it.id, Skill.READING)] }
-            return Words.readable(states).shuffled(random).sortedWith(
+            return Words.readable(states, words).shuffled(random).sortedWith(
                 compareBy({ w -> readingCards(w).minOf { it.level } }, { w -> -readingCards(w).maxOf { it.introducedAt } }),
             )
         }
@@ -286,14 +288,15 @@ class WordSession private constructor(
             scheduler: Scheduler = Scheduler(),
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
+            words: List<Word> = Words.all,
         ): WordSession? {
-            val words = wordsToRead(states, random).take(limit)
-            if (words.isEmpty()) return null
+            val chosen = wordsToRead(states, random, words).take(limit)
+            if (chosen.isEmpty()) return null
             val t = if (types.isValid) types else QuestionTypes(listening = types.listening)
-            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId)
+            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, words)
             val skills = t.skills.toList().shuffled(random)
             session.addInitialSteps(
-                words.shuffled(random).mapIndexed { i, word ->
+                chosen.shuffled(random).mapIndexed { i, word ->
                     // Reading is always among the skills, and the word is readable.
                     val skill = skills.indices.map { skills[(i + it) % skills.size] }.first { hasCards(word, it, states) }
                     Step(word, session.typeOf(word, skill, t))
@@ -315,11 +318,12 @@ class WordSession private constructor(
             scheduler: Scheduler = Scheduler(),
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
+            allWords: List<Word> = Words.all,
         ): WordSession? {
             val readable = words.distinct().filter { Words.isReadable(it, states) }
             if (readable.isEmpty()) return null
             val t = if (types.isValid) types else QuestionTypes(listening = types.listening)
-            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId)
+            val session = WordSession(states.toMutableMap(), strokes, t.drawing, scheduler, random, newEventId, allWords)
             val steps = readable.flatMap { word ->
                 Skill.entries.filter { it in t.skills && hasCards(word, it, states) }.map { Step(word, session.typeOf(word, it, t)) }
             }

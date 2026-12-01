@@ -160,6 +160,8 @@ class StudySession private constructor(
     drawingEnabled: Boolean,
     private val skills: Set<Skill>,
     private val newEventId: () -> String,
+    /** Words a finished lesson can unlock (see [SessionSummary.newWords]). */
+    private val words: List<Word> = Words.all,
 ) {
     private enum class StepKind(val skill: Skill) {
         INTRODUCE(Skill.READING),
@@ -208,7 +210,7 @@ class StudySession private constructor(
     val summary: SessionSummary
         get() = SessionSummary(
             mode, answered, correctAnswers, graduated.toList(), troublesome.toList(),
-            newWords = Words.unlockedBy(graduated, states),
+            newWords = Words.unlockedBy(graduated, states, words),
         )
 
     val canSkipDrawing: Boolean get() = drawingEnabled
@@ -486,11 +488,12 @@ class StudySession private constructor(
             scheduler: Scheduler = Scheduler(),
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
+            words: List<Word> = Words.all,
         ): StudySession? {
             val kana = nextNewKana(states, batchSize)
             if (kana.isEmpty()) return null
             val skills = QuestionTypes(listening = listeningEnabled).skills
-            val session = StudySession(SessionMode.LEARN, strokes, states, scheduler, random, drawingEnabled, skills, newEventId)
+            val session = StudySession(SessionMode.LEARN, strokes, states, scheduler, random, drawingEnabled, skills, newEventId, words)
             val timed = kana.flatMapIndexed { i, k ->
                 val drawable = drawingEnabled && strokes.canDraw(k)
                 val ladder = buildList {

@@ -432,4 +432,34 @@
     <string name="word_jisho">dictionary</string>
     <string name="word_sanbyaku">three hundred</string>
     <string name="word_pyonpyon">hopping</string>
+    <!-- The learner's own words and meanings -->
+    <string name="meaning_language" translatable="false">en</string>
+    <string name="meaning_borrowed" translatable="false">%1$s (%2$s)</string>
+    <string-array name="language_names" translatable="false">
+        <item>English</item>
+        <item>Magyar</item>
+        <item>Deutsch</item>
+    </string-array>
+    <string name="add_word">Add a word</string>
+    <string name="edit_word">Edit word</string>
+    <string name="glossary_add_hint">Add your own words with +. The pencil changes a word\'s meaning.</string>
+    <string name="word_input">Word (hiragana or rōmaji)</string>
+    <string name="word_check_empty">Type the word in hiragana, or in rōmaji to have it converted.</string>
+    <string name="word_check_unsupported">“%1$s” can\'t be used: only the hiragana the lessons teach (no small tsu, no long-vowel mark, no katakana).</string>
+    <string name="word_check_too_long">A word can have at most %1$d kana.</string>
+    <string name="word_check_duplicate">%1$s is already in the word list.</string>
+    <string name="meanings_title">Meaning</string>
+    <string name="meanings_hint">Fill in the languages you know. Where one is missing, the meaning in another language is shown with its language code.</string>
+    <string name="meaning_needed">Add a meaning in at least one language.</string>
+    <string name="save">Save</string>
+    <string name="delete_word">Delete word</string>
+    <string name="delete_word_title">Delete %1$s?</string>
+    <string name="delete_word_text">The word leaves the word list. What you learned about its kana stays.</string>
+    <string name="delete">Delete</string>
+    <string name="restore_meanings">Restore the original meanings</string>
+    <string name="bundled_word_note">This word comes with the app: you can change its meanings, but not its spelling.</string>
+    <string name="no_meaning">No meaning in this language yet</string>
+    <string name="add_meaning">Add a meaning</string>
+    <string name="missing_meaning_filter">Missing a meaning (%1$d)</string>
+    <string name="my_word_locked">Readable once you have learned %1$s</string>
 </resources>

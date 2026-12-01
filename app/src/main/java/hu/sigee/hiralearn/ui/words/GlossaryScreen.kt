@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +53,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hu.sigee.hiralearn.AppContainer
 import hu.sigee.hiralearn.R
+import hu.sigee.hiralearn.core.CardId
+import hu.sigee.hiralearn.core.Kana
+import hu.sigee.hiralearn.core.Skill
 import hu.sigee.hiralearn.core.Word
 import hu.sigee.hiralearn.core.Words
 import hu.sigee.hiralearn.ui.components.SoundButton
@@ -58,14 +65,19 @@ import hu.sigee.hiralearn.ui.ink.inkWash
 import hu.sigee.hiralearn.ui.ink.washiPaper
 import hu.sigee.hiralearn.ui.theme.KanaFont
 import hu.sigee.hiralearn.ui.theme.LocalInkColors
+import hu.sigee.hiralearn.ui.LocalUserMeanings
 import hu.sigee.hiralearn.ui.wordMeaning
+import hu.sigee.hiralearn.ui.wordMeaningOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-/** A word the learner can read, inked by its weakest kana. */
-data class GlossaryEntry(val word: Word, val level: Int)
+/**
+ * A word in the glossary, inked by its weakest kana. [level] is null for one of the learner's own words that can't be
+ * read yet; [missing] are the kana it still needs.
+ */
+data class GlossaryEntry(val word: Word, val level: Int?, val missing: List<Kana> = emptyList())
 
 data class GlossaryUiState(
     val loading: Boolean = true,
@@ -76,11 +88,18 @@ data class GlossaryUiState(
 )
 
 class GlossaryViewModel(container: AppContainer) : ViewModel() {
-    val state: StateFlow<GlossaryUiState> = container.progress.cards
-        .map { cards ->
-            val entries = Words.all.mapNotNull { w -> Words.readingLevel(w, cards)?.let { GlossaryEntry(w, it) } }
-            GlossaryUiState(loading = false, entries = entries, locked = Words.all.size - entries.size)
+    val state: StateFlow<GlossaryUiState> = combine(container.progress.cards, container.words.all) { cards, words ->
+        // The learner's own words are always listed, so a word just added can be found and edited.
+        val entries = words.mapNotNull { w ->
+            val level = Words.readingLevel(w, cards)
+            when {
+                level != null -> GlossaryEntry(w, level)
+                Words.isCustom(w.id) -> GlossaryEntry(w, null, w.kana.filter { !cards.containsKey(CardId(it.id, Skill.READING)) }.distinct())
+                else -> null
+            }
         }
+        GlossaryUiState(loading = false, entries = entries, locked = Words.all.count { Words.readingLevel(it, cards) == null })
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GlossaryUiState())
 
     companion object {
@@ -90,20 +109,39 @@ class GlossaryViewModel(container: AppContainer) : ViewModel() {
     }
 }
 
-/** Every word the learner can read, with reading and meaning; tap one to practise just that word. */
+/**
+ * Every word the learner can read (and their own words not readable yet), with reading and meaning: tap one to practise
+ * just that word, the pencil edits it, + adds a word.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Unit, onBack: () -> Unit) {
+fun GlossaryScreen(
+    viewModel: GlossaryViewModel,
+    onPractice: (List<Word>) -> Unit,
+    onEdit: (Word) -> Unit,
+    onAdd: () -> Unit,
+    onBack: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
+    var onlyMissing by rememberSaveable { mutableStateOf(false) }
     val resources = LocalContext.current.resources
-    val shown = remember(state.entries, query, resources) {
+    val meanings = LocalUserMeanings.current
+    // Words without a meaning in the app language: none at all, or one borrowed from another language.
+    val missing = remember(state.entries, meanings, resources) {
+        state.entries.filter { e -> wordMeaningOf(e.word, resources, meanings).let { it == null || it.borrowedFrom != null } }
+            .map { it.word.id }.toSet()
+    }
+    val shown = remember(state.entries, query, resources, meanings, onlyMissing, missing) {
         val q = query.trim().lowercase()
-        if (q.isEmpty()) state.entries
-        else state.entries.filter { (w, _) ->
-            w.text.contains(q) || w.romaji.replace("'", "").contains(q.replace("'", "")) || wordMeaning(w, resources).lowercase().contains(q)
+        val base = if (onlyMissing) state.entries.filter { it.word.id in missing } else state.entries
+        if (q.isEmpty()) base
+        else base.filter { (w, _) ->
+            w.text.contains(q) || w.romaji.replace("'", "").contains(q.replace("'", "")) ||
+                wordMeaning(w, resources, meanings).lowercase().contains(q)
         }
     }
+    val readable = state.entries.count { it.level != null }
     Box(Modifier.fillMaxSize().washiPaper(seed = 29)) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -113,6 +151,9 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
                         IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
+                    },
+                    actions = {
+                        IconButton(onClick = onAdd) { Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.add_word)) }
                     },
                 )
             },
@@ -129,7 +170,9 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                 ) {
                     Text(stringResource(R.string.nothing_words), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
-                    InkButton(stringResource(R.string.back), onBack)
+                    InkButton(stringResource(R.string.add_word), onAdd, seed = 14)
+                    Spacer(Modifier.height(8.dp))
+                    InkButton(stringResource(R.string.back), onBack, outlined = true)
                 }
                 return@Scaffold
             }
@@ -145,7 +188,7 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                 item {
                     Column(Modifier.padding(bottom = 8.dp)) {
                         Text(
-                            pluralStringResource(R.plurals.words_available, state.entries.size, state.entries.size),
+                            pluralStringResource(R.plurals.words_available, readable, readable),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -158,6 +201,11 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(R.string.glossary_hint), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.glossary_add_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             value = query,
@@ -166,12 +214,27 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                             label = { Text(stringResource(R.string.glossary_search)) },
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        if (missing.isNotEmpty() || onlyMissing) {
+                            Spacer(Modifier.height(6.dp))
+                            val ink = LocalInkColors.current
+                            FilterChip(
+                                selected = onlyMissing,
+                                onClick = { onlyMissing = !onlyMissing },
+                                label = { Text(stringResource(R.string.missing_meaning_filter, missing.size)) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = ink.sheet,
+                                    selectedContainerColor = ink.ink,
+                                    selectedLabelColor = ink.sheet,
+                                ),
+                            )
+                        }
                         // A search narrows the list to a handful of words: practise them together.
-                        if (query.isNotBlank() && shown.size > 1) {
+                        val practisable = shown.filter { it.level != null }
+                        if (query.isNotBlank() && practisable.size > 1) {
                             Spacer(Modifier.height(10.dp))
                             InkButton(
-                                pluralStringResource(R.plurals.practise_shown, shown.size, shown.size),
-                                { onPractice(shown.map { it.word }) },
+                                pluralStringResource(R.plurals.practise_shown, practisable.size, practisable.size),
+                                { onPractice(practisable.map { it.word }) },
                                 seed = 14,
                             )
                         }
@@ -186,31 +249,56 @@ fun GlossaryScreen(viewModel: GlossaryViewModel, onPractice: (List<Word>) -> Uni
                         )
                     }
                 }
-                items(shown, key = { it.word.id }) { entry -> GlossaryRow(entry, onClick = { onPractice(listOf(entry.word)) }) }
+                items(shown, key = { it.word.id }) { entry ->
+                    GlossaryRow(
+                        entry,
+                        // A word that can't be read yet can't be practised: open it instead.
+                        onClick = { if (entry.level != null) onPractice(listOf(entry.word)) else onEdit(entry.word) },
+                        onEdit = { onEdit(entry.word) },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun GlossaryRow(entry: GlossaryEntry, onClick: () -> Unit) {
+private fun GlossaryRow(entry: GlossaryEntry, onClick: () -> Unit, onEdit: () -> Unit) {
     val ink = LocalInkColors.current
     val level = inkLevel(entry.level)
-    val practise = stringResource(R.string.practise_word)
+    val readable = entry.level != null
+    val action = stringResource(if (readable) R.string.practise_word else R.string.edit_word)
+    val meaning = wordMeaningOf(entry.word)
+    val faint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier
             .fillMaxWidth()
             .inkWash(ink.inkWash, seed = entry.word.id.hashCode())
-            .clickable(role = Role.Button, onClickLabel = practise, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
+            .padding(start = 18.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(entry.word.text, fontFamily = KanaFont, fontSize = 28.sp, color = level.color, fontWeight = level.weight)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(entry.word.romaji, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(wordMeaning(entry.word), style = MaterialTheme.typography.bodyMedium)
+            Text(entry.word.romaji, style = MaterialTheme.typography.labelLarge, color = faint)
+            when {
+                meaning == null -> Text(stringResource(R.string.no_meaning), style = MaterialTheme.typography.bodyMedium, color = faint, fontStyle = FontStyle.Italic)
+                // Borrowed from another language: shown faint, with its language code.
+                meaning.borrowedFrom != null -> Text(wordMeaning(entry.word), style = MaterialTheme.typography.bodyMedium, color = faint)
+                else -> Text(meaning.text, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (!readable && entry.missing.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.my_word_locked, entry.missing.joinToString(" ") { it.char }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = faint,
+                )
+            }
         }
-        SoundButton(entry.word.text, entry.word.id, size = 40.dp, seed = 31)
+        if (readable) SoundButton(entry.word.text, entry.word.id, size = 40.dp, seed = 31)
+        IconButton(onClick = onEdit) {
+            Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.edit_word), tint = ink.pencil, modifier = Modifier.size(20.dp))
+        }
     }
 }
