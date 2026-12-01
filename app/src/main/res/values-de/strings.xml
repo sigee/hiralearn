@@ -172,6 +172,8 @@
     <string name="words_read">Auf Anhieb richtig</string>
     <string name="nothing_words">Schließe deine erste Lektion ab, dann gibt es Wörter zu lesen.</string>
     <string name="new_words">Neue Wörter zum Lesen</string>
+    <string name="new_word">Neues Wort</string>
+    <string name="missed_words">Diese Wörter noch einmal üben</string>
     <string name="read_them_now">Jetzt lesen</string>
     <string name="glossary">Wörterliste</string>
     <string name="glossary_hint">Tippe auf ein Wort, um nur dieses zu üben: Lesen, Schreiben und Hören.</string>

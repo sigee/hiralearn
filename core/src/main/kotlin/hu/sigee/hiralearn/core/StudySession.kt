@@ -61,10 +61,8 @@ enum class QuestionType(val skill: Skill) {
 }
 
 sealed interface Task {
-    val kana: Kana
-
     /** Teach a new kana: show it, its reading and its stroke order. */
-    data class Introduce(override val kana: Kana, val strokes: List<Stroke>?) : Task
+    data class Introduce(val kana: Kana, val strokes: List<Stroke>?) : Task
 
     /**
      * @param options choices for the *_CHOICE types (includes [kana]).
@@ -72,12 +70,18 @@ sealed interface Task {
      * @param reference reference strokes for drawing questions.
      */
     data class Question(
-        override val kana: Kana,
+        val kana: Kana,
         val type: QuestionType,
         val options: List<Kana> = emptyList(),
         val guided: Boolean = false,
         val reference: List<Stroke>? = null,
     ) : Task
+
+    /**
+     * A word made of kana the learner knows, with its own card (see [WordCards]); answer it with
+     * [StudySession.evaluateWord] and [StudySession.commitWord]. [isNew]: the word has no card for this skill yet.
+     */
+    data class WordTask(val question: WordQuestion, val isNew: Boolean) : Task
 }
 
 sealed interface Answer {
@@ -106,6 +110,8 @@ data class ReviewEvent(
     val confusedWithKanaId: String?,
     val mode: SessionMode,
     val answeredAt: Long,
+    /** The word the answer was given in, for a mix-up found in a word. */
+    val wordId: String? = null,
 )
 
 /** What must be persisted after a step. */
@@ -113,6 +119,8 @@ data class SessionUpdate(
     val cards: List<CardState> = emptyList(),
     val events: List<ReviewEvent> = emptyList(),
     val graduated: List<Kana> = emptyList(),
+    /** Word cards that changed (see [WordCards]). */
+    val wordCards: List<CardState> = emptyList(),
 )
 
 data class SessionSummary(
@@ -123,6 +131,8 @@ data class SessionSummary(
     val troublesome: List<Kana>,
     /** Learn only: words the learner can read now thanks to the kana learned in this session. */
     val newWords: List<Word> = emptyList(),
+    /** Review and Practice: words answered wrong in this session; their cards come back sooner. */
+    val missedWords: List<Word> = emptyList(),
 )
 
 /**
@@ -135,6 +145,11 @@ data class SessionSummary(
  * in the spaced-repetition schedule.
  *
  * REVIEW: each due card is asked once; the answer moves it up or down the schedule.
+ *
+ * Review and Practice also ask words the learner can read, given their word cards ([WordCards]): due word cards in
+ * Review, weak ones in Practice, and a few words met for the first time. A word step counts like a kana card of its
+ * skill: its own card moves as the mode says, a wrong answer asks the word again, and a kana mixed up in it resets
+ * both kana cards and asks those kana again soon.
  *
  * PRACTICE: like REVIEW, but for learned cards that aren't due yet (weakest first). A right answer doesn't
  * move the card further out, because answering early proves less than remembering after the full gap;
@@ -150,6 +165,7 @@ data class SessionSummary(
  *
  * Flow per step: read [current]; for an [Task.Introduce] call [acknowledgeIntroduction]; for a question call
  * [evaluate] (pure), show the feedback, then [commit] (optionally accepting a wrong answer as correct).
+ * For a [Task.WordTask] use [evaluateWord] and [commitWord] instead.
  */
 class StudySession private constructor(
     val mode: SessionMode,
@@ -162,6 +178,8 @@ class StudySession private constructor(
     private val newEventId: () -> String,
     /** Words a finished lesson can unlock (see [SessionSummary.newWords]). */
     private val words: List<Word> = Words.all,
+    /** Word cards, or null when words aren't part of the session. */
+    initialWordStates: Map<CardId, CardState>? = null,
 ) {
     private enum class StepKind(val skill: Skill) {
         INTRODUCE(Skill.READING),
@@ -174,11 +192,17 @@ class StudySession private constructor(
         LISTENING_DRAWING(Skill.LISTENING),
     }
 
+    private sealed interface Item
+
     /** [partner]: a contrast step (DRILL) whose only options are [kana] and [partner]. */
-    private data class Step(val kana: Kana, val kind: StepKind, val partner: Kana? = null)
+    private data class Step(val kana: Kana, val kind: StepKind, val partner: Kana? = null) : Item
+
+    /** A word asked in the skill of [type]; [isNew] = it has no card for that skill yet. */
+    private data class WordStep(val word: Word, val type: QuestionType, val isNew: Boolean) : Item
 
     private val states = initialStates.toMutableMap()
-    private val queue = mutableListOf<Step>()
+    private val wordStates = initialWordStates?.toMutableMap() ?: mutableMapOf()
+    private val queue = mutableListOf<Item>()
     private val grader = HandwritingGrader(strokes)
     private var drawingEnabled = drawingEnabled
 
@@ -188,12 +212,20 @@ class StudySession private constructor(
     /** Cards whose schedule was already changed in this session; later answers don't move them again. */
     private val graded = mutableSetOf<CardId>()
     private val retestCount = mutableMapOf<Pair<String, Skill>, Int>()
+    private val wordRetests = mutableMapOf<CardId, Int>()
+    private val gradedWords = mutableSetOf<CardId>()
+    private val missedWords = linkedSetOf<Word>()
     private val graduated = mutableListOf<Kana>()
     private val troublesome = linkedSetOf<Kana>()
     private var answered = 0
     private var correctAnswers = 0
     private var stepsDone = 0
-    private var cachedTask: Pair<Step, Task>? = null
+    private var cachedTask: Pair<Item, Task>? = null
+
+    /** Kana with a reading card when the session started: the ones words may be made of. */
+    private val quiz by lazy {
+        WordQuiz(strokes, Hiragana.all.filter { states.containsKey(CardId(it.id, Skill.READING)) }, random)
+    }
 
     val isFinished: Boolean get() = queue.isEmpty()
 
@@ -211,6 +243,7 @@ class StudySession private constructor(
         get() = SessionSummary(
             mode, answered, correctAnswers, graduated.toList(), troublesome.toList(),
             newWords = Words.unlockedBy(graduated, states, words),
+            missedWords = missedWords.toList(),
         )
 
     val canSkipDrawing: Boolean get() = drawingEnabled
@@ -218,7 +251,11 @@ class StudySession private constructor(
     /** "I can't draw right now": turn this and all later drawing steps into multiple choice. */
     fun disableDrawing() {
         drawingEnabled = false
-        val converted = queue.mapNotNull { step ->
+        val converted = queue.mapNotNull { item ->
+            val step = when (item) {
+                is WordStep -> return@mapNotNull item.copy(type = quiz.typeFor(item.word, item.type, drawingEnabled = false))
+                is Step -> item
+            }
             when (step.kind) {
                 StepKind.WRITING_TRACE -> if (step === queue.first()) step.copy(kind = StepKind.WRITING_CHOICE) else null
                 StepKind.WRITING_DRAWING -> step.copy(kind = StepKind.WRITING_CHOICE)
@@ -232,7 +269,7 @@ class StudySession private constructor(
     }
 
     fun acknowledgeIntroduction(now: Long): SessionUpdate {
-        val step = queue.firstOrNull()
+        val step = queue.firstOrNull() as? Step
         require(step != null && step.kind == StepKind.INTRODUCE) { "Current step is not an introduction" }
         queue.removeAt(0)
         stepsDone++
@@ -267,7 +304,7 @@ class StudySession private constructor(
      * handwriting misread); the answer then counts as correct and no mix-up is recorded.
      */
     fun commit(evaluation: Evaluation, now: Long, acceptAsCorrect: Boolean = false): SessionUpdate {
-        val step = queue.firstOrNull()
+        val step = queue.firstOrNull() as? Step
         require(step != null && step.kind != StepKind.INTRODUCE && cachedTask?.second == evaluation.question) {
             "Evaluation does not belong to the current step"
         }
@@ -340,9 +377,104 @@ class StudySession private constructor(
         return SessionUpdate(cards = changed, events = listOf(event), graduated = if (newCards.isEmpty()) emptyList() else listOf(step.kana))
     }
 
+    fun evaluateWord(answer: WordAnswer): WordEvaluation {
+        val task = current as? Task.WordTask ?: error("Current step is not a word")
+        return quiz.evaluate(task.question, answer)
+    }
+
+    /**
+     * Applies an answer to a word. The word's own card is scheduled like a kana card in this mode (a new word gets its
+     * card first). A wrong answer asks the word again a few questions later; a kana mixed up in it is handled like a
+     * mix-up in a kana question: both kana cards are reset and both kana are asked again soon.
+     * [acceptAsCorrect] = the learner overrules the check (a typo); no mix-up is recorded then.
+     */
+    fun commitWord(evaluation: WordEvaluation, now: Long, acceptAsCorrect: Boolean = false): SessionUpdate {
+        val step = queue.firstOrNull() as? WordStep
+        require(step != null && (cachedTask?.second as? Task.WordTask)?.question == evaluation.question) {
+            "Evaluation does not belong to the current step"
+        }
+        queue.removeAt(0)
+        cachedTask = null
+        stepsDone++
+        answered++
+        val correct = evaluation.correct || acceptAsCorrect
+        val skill = step.type.skill
+        if (correct) correctAnswers++ else missedWords += step.word
+
+        // 1. The word's card: only its first answer in the session counts, as for kana cards.
+        val wordCards = mutableListOf<CardState>()
+        val wordCardId = WordCards.id(step.word, skill)
+        if (gradedWords.add(wordCardId)) {
+            val existing = wordStates[wordCardId]
+            val countsWhenRight = mode == SessionMode.REVIEW
+            val updated = when {
+                existing == null -> scheduler.introduce(wordCardId, now).let { if (correct) it else scheduler.onWrong(it, now) }
+                !correct -> scheduler.onWrong(existing, now)
+                countsWhenRight -> scheduler.onCorrect(existing, now)
+                else -> null
+            }
+            if (updated != null) {
+                wordStates[wordCardId] = updated
+                wordCards += updated
+            }
+        }
+        if (correct) return SessionUpdate(wordCards = wordCards)
+
+        // 2. Wrong: ask the word again soon.
+        scheduleWordRetest(step.copy(type = quiz.typeFor(step.word, step.type, drawingEnabled), isNew = false), position = 3)
+
+        // 3. A kana mixed up in the word: neither kana is known; reset both and ask them again soon.
+        val misread = evaluation.misread ?: return SessionUpdate(wordCards = wordCards)
+        val target = step.word.kana[misread.position]
+        val other = misread.readAs
+        val changed = mutableListOf<CardState>()
+        for ((kana, position) in listOf(target to 5, other to 7)) {
+            val id = CardId(kana.id, skill)
+            val state = states[id] ?: continue
+            troublesome += kana
+            if (graded.add(id)) {
+                val updated = scheduler.onWrong(state, now)
+                states[id] = updated
+                changed += updated
+            }
+            scheduleRetest(kana, retestKindFor(kana, kindOf(step.type)), position, partner = null)
+        }
+        val event = ReviewEvent(
+            id = newEventId(),
+            kanaId = target.id,
+            skill = skill,
+            questionType = step.type,
+            correct = false,
+            confusedWithKanaId = other.id,
+            mode = mode,
+            answeredAt = now,
+            wordId = step.word.id,
+        )
+        return SessionUpdate(cards = changed, events = listOf(event), wordCards = wordCards)
+    }
+
+    private fun scheduleWordRetest(step: WordStep, position: Int) {
+        val id = WordCards.id(step.word, step.type.skill)
+        val count = wordRetests.getOrDefault(id, 0)
+        // No "already coming up" check as for kana: a word step is only queued again once it has been answered.
+        if (count >= MAX_WORD_RETESTS) return
+        wordRetests[id] = count + 1
+        queue.add(position.coerceAtMost(queue.size), step)
+        cachedTask = null
+    }
+
+    private fun kindOf(type: QuestionType): StepKind = when (type) {
+        QuestionType.READING_CHOICE -> StepKind.READING_CHOICE
+        QuestionType.READING_TYPING -> StepKind.READING_TYPING
+        QuestionType.WRITING_CHOICE -> StepKind.WRITING_CHOICE
+        QuestionType.WRITING_DRAWING -> StepKind.WRITING_DRAWING
+        QuestionType.LISTENING_CHOICE -> StepKind.LISTENING_CHOICE
+        QuestionType.LISTENING_DRAWING -> StepKind.LISTENING_DRAWING
+    }
+
     /** Returns the new cards if [kana] was just learned, otherwise an empty list. */
     private fun graduateIfDone(kana: Kana, now: Long): List<CardState> {
-        if (mode != SessionMode.LEARN || kana in graduated || queue.any { it.kana == kana }) return emptyList()
+        if (mode != SessionMode.LEARN || kana in graduated || queue.any { it is Step && it.kana == kana }) return emptyList()
         // A kana learned in an earlier session can be retested here after a mix-up; it keeps its schedule.
         if (isLearned(kana, states)) return emptyList()
         val cards = Skill.entries.filter { it in skills }.map { scheduler.introduce(CardId(kana.id, it), now) }
@@ -359,7 +491,7 @@ class StudySession private constructor(
         val count = retestCount.getOrDefault(key, 0)
         if (count >= MAX_RETESTS) return
         // Already coming up soon? Don't pile on.
-        if (queue.take(position + 1).any { it.kana == kana && it.kind.skill == kind.skill }) return
+        if (queue.take(position + 1).any { it is Step && it.kana == kana && it.kind.skill == kind.skill }) return
         retestCount[key] = count + 1
         val index = position.coerceAtMost(queue.size)
         queue.add(index, Step(kana, kind, partner))
@@ -381,7 +513,11 @@ class StudySession private constructor(
         return (known + seen).toList()
     }
 
-    private fun buildTask(step: Step): Task {
+    private fun buildTask(item: Item): Task {
+        val step = when (item) {
+            is WordStep -> return Task.WordTask(quiz.question(item.word, item.type), item.isNew)
+            is Step -> item
+        }
         val kana = step.kana
         return when (step.kind) {
             StepKind.INTRODUCE -> Task.Introduce(kana, strokes.strokesFor(kana))
@@ -421,7 +557,7 @@ class StudySession private constructor(
         return (picked + target).shuffled(random)
     }
 
-    private fun addInitialSteps(steps: List<Step>) {
+    private fun addInitialSteps(steps: List<Item>) {
         queue += steps
         cachedTask = null
     }
@@ -433,6 +569,7 @@ class StudySession private constructor(
         private const val MAX_RETESTS = 3
         private const val RETEST_FOLLOW_UP_GAP = 2
         private const val LISTENING_HEADSTART_DROP = 2
+        private const val MAX_WORD_RETESTS = 2
 
         /** When each step of a new kana happens relative to its introduction: growing gaps. */
         private val LEARN_OFFSETS = intArrayOf(0, 1, 4, 8, 13, 17, 22, 28)
@@ -522,9 +659,12 @@ class StudySession private constructor(
             scheduler: Scheduler = Scheduler(),
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
+            wordStates: Map<CardId, CardState>? = null,
+            words: List<Word> = Words.all,
         ): StudySession? {
-            val due = dueCards(states, now, types.skills).take(limit)
-            return testSession(SessionMode.REVIEW, due, states, strokes, types, scheduler, random, newEventId)
+            val due = dueCards(states, now, types.skills)
+            val dueWords = wordStates?.let { WordCards.due(states, it, now, types.skills, words) }.orEmpty()
+            return testSession(SessionMode.REVIEW, due, dueWords, wordStates, words, limit, states, strokes, types, scheduler, random, newEventId)
         }
 
         /** Learned cards for extra practice: weakest first, then the ones due soonest. */
@@ -540,18 +680,29 @@ class StudySession private constructor(
             scheduler: Scheduler = Scheduler(),
             random: Random = Random.Default,
             newEventId: () -> String = { UUID.randomUUID().toString() },
+            wordStates: Map<CardId, CardState>? = null,
+            words: List<Word> = Words.all,
         ): StudySession? {
-            val cards = practiceCards(states, now, types.skills).take(limit)
-            return testSession(SessionMode.PRACTICE, cards, states, strokes, types, scheduler, random, newEventId)
+            val cards = practiceCards(states, now, types.skills)
+            val weakWords = wordStates?.let { WordCards.practice(states, it, now, types.skills, words) }.orEmpty()
+            return testSession(SessionMode.PRACTICE, cards, weakWords, wordStates, words, limit, states, strokes, types, scheduler, random, newEventId)
         }
 
         /**
          * One test per card, using only the enabled [types]. Review ramps up (choice first, typing/drawing for
          * stronger cards); Practice picks randomly among the enabled types at any level.
+         *
+         * With [wordStates], words take part too: [wordCards] (the due or weak word cards) and, once those leave room,
+         * up to [WordCards.NEW_PER_SESSION] words met for the first time. Words get at most half of [limit] while kana
+         * cards wait, and new words never start a session on their own.
          */
         private fun testSession(
             mode: SessionMode,
-            cards: List<CardState>,
+            allCards: List<CardState>,
+            wordCards: List<CardState>,
+            wordStates: Map<CardId, CardState>?,
+            allWords: List<Word>,
+            limit: Int,
             states: Map<CardId, CardState>,
             strokes: StrokeLibrary,
             types: QuestionTypes,
@@ -559,9 +710,15 @@ class StudySession private constructor(
             random: Random,
             newEventId: () -> String,
         ): StudySession? {
-            if (cards.isEmpty()) return null
+            if (allCards.isEmpty() && wordCards.isEmpty()) return null
+            val newWords = if (wordStates == null) emptyList() else WordCards.new(states, wordStates, types.skills, allWords).take(WordCards.NEW_PER_SESSION)
+            val words = wordCards.mapNotNull { c -> WordCards.wordOf(c, allWords)?.let { Triple(it, c.id.skill, c.level) } } +
+                newWords.map { (w, skill) -> Triple(w, skill, null) }
+            val kanaTaken = minOf(allCards.size, limit - minOf(words.size, limit / 2))
+            val cards = allCards.take(kanaTaken)
+            val wordsTaken = words.take(limit - kanaTaken)
             val t = if (types.isValid) types else QuestionTypes(listening = types.listening)
-            val session = StudySession(mode, strokes, states, scheduler, random, t.drawing, t.skills, newEventId)
+            val session = StudySession(mode, strokes, states, scheduler, random, t.drawing, t.skills, newEventId, allWords, wordStates)
             val steps = cards.shuffled(random).mapNotNull { card ->
                 val kana = Hiragana.byId(card.id.kanaId) ?: return@mapNotNull null
                 val canDraw = t.drawing && strokes.canDraw(kana)
@@ -584,8 +741,27 @@ class StudySession private constructor(
                 }
                 Step(kana, kind)
             }
-            session.addInitialSteps(spreadOut(steps))
+            val wordSteps = if (wordsTaken.isEmpty()) emptyList() else wordsTaken.shuffled(random).map { (word, skill, level) ->
+                // A new word is met as multiple choice; Review saves typing and drawing for words it knows a little.
+                val easy = level == null || (mode == SessionMode.REVIEW && level < 2)
+                val type = session.quiz.typeOf(word, skill, if (easy && t.choice) t.copy(typing = false, drawing = false) else t)
+                WordStep(word, type, isNew = level == null)
+            }
+            session.addInitialSteps(interleave(spreadOut(steps), wordSteps))
             return session
+        }
+
+        /** Spreads [words] evenly between [kana] steps, so a session doesn't ask all its words in a row. */
+        private fun interleave(kana: List<Step>, words: List<WordStep>): List<Item> {
+            if (words.isEmpty()) return kana
+            val out = mutableListOf<Item>()
+            var w = 0
+            kana.forEachIndexed { i, step ->
+                out += step
+                while (w < words.size && (w + 1) * (kana.size + 1) <= (i + 1) * (words.size + 1)) out += words[w++]
+            }
+            out.addAll(0, words.subList(w, words.size))
+            return out
         }
 
         /**

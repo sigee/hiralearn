@@ -87,6 +87,7 @@ class StudySessionTest {
             when (val task = session.current!!) {
                 is Task.Introduce -> updates += session.acknowledgeIntroduction(now)
                 is Task.Question -> updates += session.commit(session.evaluate(answer(task)), now)
+                is Task.WordTask -> error("no words in this test")
             }
         }
         return updates

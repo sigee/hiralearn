@@ -117,7 +117,7 @@ fun WordSessionScreen(viewModel: WordSessionViewModel, onExit: () -> Unit, onEdi
                 }
                 is WordUiState.Finished -> Summary(s.summary, onExit)
                 is WordUiState.Active -> key(s.stepKey) {
-                    Question(s.question, s.evaluation, s.canSkipDrawing, viewModel::onAnswer, viewModel::onSkipDrawing, viewModel::onContinue, onEditWord)
+                    WordQuestionView(s.question, s.evaluation, s.canSkipDrawing, viewModel::onAnswer, viewModel::onSkipDrawing, viewModel::onContinue, onEditWord)
                 }
             }
         }
@@ -139,8 +139,12 @@ private fun optionSize(text: String): TextUnit = when {
     else -> 19.sp
 }
 
+/**
+ * One word question with its feedback; also asked between kana questions in Review and Practice. [isNew]: the learner
+ * meets this word for the first time.
+ */
 @Composable
-private fun Question(
+fun WordQuestionView(
     question: WordQuestion,
     evaluation: WordEvaluation?,
     canSkipDrawing: Boolean,
@@ -148,6 +152,7 @@ private fun Question(
     onSkipDrawing: () -> Unit,
     onContinue: (Boolean) -> Unit,
     onEditWord: (Word) -> Unit,
+    isNew: Boolean = false,
 ) {
     val answered = evaluation != null
     Column(Modifier.fillMaxSize()) {
@@ -155,6 +160,7 @@ private fun Question(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (isNew) Text(stringResource(R.string.new_word), style = MaterialTheme.typography.labelLarge, color = LocalInkColors.current.seal)
             Prompt(question, evaluation)
             Spacer(Modifier.height(16.dp))
             when (question.type) {

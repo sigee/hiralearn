@@ -172,6 +172,8 @@
     <string name="words_read">Elsőre helyes</string>
     <string name="nothing_words">Fejezd be az első leckét, utána lesznek olvasható szavak.</string>
     <string name="new_words">Új olvasható szavak</string>
+    <string name="new_word">Új szó</string>
+    <string name="missed_words">Ezeket a szavakat gyakorold még</string>
     <string name="read_them_now">Olvasd el őket</string>
     <string name="glossary">Szószedet</string>
     <string name="glossary_hint">Koppints egy szóra, és csak azt gyakorolod: olvasás, írás és hallás.</string>

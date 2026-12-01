@@ -64,7 +64,11 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
   - a wrong answer brings it back sooner and re-asks it later in the same session;
   - a mix-up with another kana also marks *that* kana as not known and asks it again soon;
   - reading, writing and listening are separate cards;
-  - Practice (nothing due) never pushes a card further out, but its mistakes and mix-ups do reset cards.
+  - Practice (nothing due) never pushes a card further out, but its mistakes and mix-ups do reset cards;
+  - readable words have cards of their own (one per word and skill) and are asked between kana in Review and Practice,
+    by the same rules: known words come back later, missed ones sooner.
+- **Word cards** (`WordCards` in `WordQuiz.kt`, table `word_cards`) live in a map of their own, never mixed with kana
+  cards; their `CardId.kanaId` holds the word id.
 - **Database changes**: bump the `@Database` version, add a Room migration (never destructive fallback, since user
   progress must survive), and commit the exported schema in `app/schemas/`.
 - **Sync readiness**: `review_events` is append-only with UUID ids and `syncedAt`, and `cards.updatedAt` is set on

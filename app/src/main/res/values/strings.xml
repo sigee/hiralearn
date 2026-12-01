@@ -185,6 +185,8 @@
     <string name="words_read">Right first time</string>
     <string name="nothing_words">Finish your first lesson, then there are words to read.</string>
     <string name="new_words">New words to read</string>
+    <string name="new_word">New word</string>
+    <string name="missed_words">Words to practise again</string>
     <string name="read_them_now">Read them now</string>
     <string name="glossary">Glossary</string>
     <string name="glossary_hint">Tap a word to practise just that word: reading, writing and listening.</string>

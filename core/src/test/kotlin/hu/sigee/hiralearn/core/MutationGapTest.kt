@@ -69,9 +69,10 @@ class LearnOrderTest {
         val session = StudySession.learn(emptyMap(), strokes, batchSize = 2)!!
         val steps = runSession(session).map { step ->
             val t = step.task
-            t.kana.char + ":" + when (t) {
-                is Task.Introduce -> "intro"
-                is Task.Question -> if (t.guided) "trace" else t.type.name.lowercase()
+            when (t) {
+                is Task.Introduce -> t.kana.char + ":intro"
+                is Task.Question -> t.kana.char + ":" + if (t.guided) "trace" else t.type.name.lowercase()
+                is Task.WordTask -> error("no words in Learn")
             }
         }
         assertEquals(

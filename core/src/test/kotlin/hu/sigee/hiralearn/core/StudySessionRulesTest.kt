@@ -337,6 +337,7 @@ class StudySessionRulesTest {
                         assertTrue(t.kana in seen, "seed $seed: ${t.kana.char} tested before its introduction")
                         session.commit(session.evaluate(correctAnswer(t)), 0)
                     }
+                    is Task.WordTask -> error("no words in Learn")
                 }
             }
         }
@@ -430,6 +431,7 @@ class StudySessionRulesTest {
                     cards += update.cards
                     events += update.events
                 }
+                is Task.WordTask -> error("no words in Learn")
             }
         }
         val (asked, confused) = assertNotNull(mixed)
@@ -451,6 +453,7 @@ class StudySessionRulesTest {
             when (val t = session.current!!) {
                 is Task.Introduce -> session.acknowledgeIntroduction(0)
                 is Task.Question -> session.commit(session.evaluate(correctAnswer(t)), 0)
+                is Task.WordTask -> error("no words in Learn")
             }
         }
         session.disableDrawing()
