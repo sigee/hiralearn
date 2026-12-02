@@ -111,7 +111,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // Room migration tests on the JVM: ./gradlew :app:testDebugUnitTest
+    // Robolectric tests on the JVM (./gradlew :app:testDebugUnitTest): Room migrations, and ViewModels and repositories
+    // against an in-memory database.
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)

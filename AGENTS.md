@@ -21,7 +21,9 @@ Requires JDK 17+ and the Android SDK (`ANDROID_HOME` or `local.properties` with 
 ```
 ./gradlew :core:test            # fast JVM tests for all learning logic; run after any core change
 ./gradlew :core:pitest          # mutation testing of core (~1 min); report in core/build/reports/pitest/
-./gradlew :app:testDebugUnitTest # JVM tests of app-side logic (app/src/test)
+./gradlew :app:testDebugUnitTest # JVM tests of app-side logic (app/src/test): ViewModels and repositories run on
+                                # Robolectric with an in-memory database and virtual time (`testing/TestApp.kt`;
+                                # call `awaitSaves()` before reading what a ViewModel saved)
 ./gradlew :app:connectedDebugAndroidTest # Compose UI tests on a device/emulator (app/src/androidTest); uninstalls
                                 # the app afterwards, so to keep progress on the device use :app:installDebug
                                 # :app:installDebugAndroidTest and `adb shell am instrument -w
