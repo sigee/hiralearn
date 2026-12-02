@@ -76,6 +76,11 @@ android {
         compose = true
         buildConfig = true // BuildConfig.DEBUG gates the developer tools in Settings
     }
+
+    // The migration tests (Robolectric, in app/src/test) read the exported schemas as assets. Robolectric only sees the
+    // app's merged assets, not the test source set's, so they go into debug builds (never release).
+    sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 room {
@@ -106,6 +111,11 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Room migration tests on the JVM: ./gradlew :app:testDebugUnitTest
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
 
     // UI tests on a device or emulator: ./gradlew :app:connectedDebugAndroidTest
     androidTestImplementation(libs.androidx.test.runner)
