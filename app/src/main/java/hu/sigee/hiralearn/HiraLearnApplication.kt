@@ -48,15 +48,20 @@ class HiraLearnApplication : Application() {
     }
 }
 
-/** Manual dependency container; small enough that a DI framework isn't worth it. */
-class AppContainer(context: Context) {
+/**
+ * Manual dependency container; small enough that a DI framework isn't worth it. Tests pass their own [appScope],
+ * [clock] and an in-memory database.
+ */
+class AppContainer(
+    context: Context,
+    /** Outlives screens, so saving progress is never cancelled when the user leaves a session. */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    val clock: () -> Long = System::currentTimeMillis,
+    createDatabase: () -> HiraLearnDatabase = { HiraLearnDatabase.create(context) },
+) {
     private val appContext = context.applicationContext
 
-    /** Outlives screens, so saving progress is never cancelled when the user leaves a session. */
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val clock: () -> Long = System::currentTimeMillis
-
-    private val database by lazy { HiraLearnDatabase.create(context) }
+    private val database by lazy(createDatabase)
     val progress by lazy { ProgressRepository(database.progressDao()) }
     val words by lazy { WordRepository(database.wordDao(), clock) }
     val backup by lazy { BackupRepository(database.backupDao(), clock) }
