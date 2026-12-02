@@ -70,7 +70,9 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
 - **Word cards** (`WordCards` in `WordQuiz.kt`, table `word_cards`) live in a map of their own, never mixed with kana
   cards; their `CardId.kanaId` holds the word id.
 - **Database changes**: bump the `@Database` version, add a Room migration (never destructive fallback, since user
-  progress must survive), and commit the exported schema in `app/schemas/`.
+  progress must survive), commit the exported schema in `app/schemas/`, and add a test from every older version to
+  the new one in `MigrationTest.kt` (Robolectric, runs in `:app:testDebugUnitTest`) that fills real rows and reads
+  them back.
 - **Sync readiness**: `review_events` is append-only with UUID ids and `syncedAt`, and `cards.updatedAt` is set on
   every change. Keep it that way.
 - Multiple-choice options must never share a reading with the answer (`Kana.soundsLike`).
