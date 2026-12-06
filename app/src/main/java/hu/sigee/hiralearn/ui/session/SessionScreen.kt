@@ -220,7 +220,7 @@ private fun Question(
                         onStrokesChange = { strokes = it },
                         enabled = !answered,
                         guide = if (task.guided) task.reference else null,
-                        overlay = if (answered) task.reference else null,
+                        overlay = if (answered) evaluation?.drawing?.model ?: task.reference else null,
                         highlight = evaluation?.drawing?.hint?.stroke,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                     )

@@ -120,7 +120,7 @@ class GraderScoreTest {
         var passes = 0
         var fails = 0
         drawable.forEachIndexed { i, k ->
-            for (wobble in listOf(2f, 8f, 16f, 30f)) {
+            for (wobble in listOf(2f, 8f, 16f, 30f, 50f)) {
                 val r = grader.grade(wobbly(strokes.strokesFor(k)!!, i, wobble), k, emptyList())
                 if (r.correct) {
                     passes++
