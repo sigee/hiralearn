@@ -281,7 +281,7 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
     var selected by remember { mutableIntStateOf(0) }
     val results = evaluation?.drawings
     val count = word.kana.size
-    fun reference(i: Int) = if (answered) library.strokesFor(word.kana[i]) else null
+    fun reference(i: Int) = if (answered) results?.get(i)?.model ?: library.strokesFor(word.kana[i]) else null
 
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         word.kana.indices.forEach { i ->

@@ -44,7 +44,7 @@
     <string name="draw_nice">Schön geschrieben.</string>
     <string name="draw_shape">Das sieht noch nicht wie %s aus. Die blaue Linie zeigt, wie es aussehen sollte.</string>
     <string name="hint_stroke">%1$d. Strich: %2$s</string>
-    <string name="hint_marked">Auf der blauen Linie rot markiert.</string>
+    <string name="hint_marked">Blau ist die Vorlage über deiner Schrift, dieser Strich ist rot.</string>
     <string name="hint_order">du hast ihn als %1$d. gezogen. Achte auf die Reihenfolge.</string>
     <string name="hint_missing">fehlt.</string>
     <string name="hint_reversed">in die andere Richtung ziehen.</string>
@@ -61,7 +61,7 @@
     <string name="hint_more_curved">stärker biegen.</string>
     <string name="hint_straighter">gerader ziehen.</string>
     <string name="hint_bend_other_way">in die andere Richtung biegen.</string>
-    <string name="hint_shape">vergleiche seine Form mit der blauen Linie.</string>
+    <string name="hint_shape">vergleiche seine Form mit der roten Linie.</string>
     <string name="nothing_learn">Du hast alle Hiragana gelernt!</string>
     <string name="nothing_review">Gerade gibt es nichts zu wiederholen.</string>
     <string name="nothing_practice">Lerne zuerst ein paar Kana, dann kannst du sie hier üben.</string>

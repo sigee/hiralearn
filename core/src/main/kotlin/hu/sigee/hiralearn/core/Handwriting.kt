@@ -6,6 +6,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 data class Point(val x: Float, val y: Float)
 
@@ -18,6 +19,9 @@ typealias Stroke = List<Point>
 class StrokeLibrary(private val byChar: Map<String, List<Stroke>>) {
 
     fun strokesFor(kana: Kana): List<Stroke>? = byChar[kana.char]
+
+    /** Every character with stroke data, with its strokes. */
+    internal val all: Map<String, List<Stroke>> get() = byChar
 
     fun canDraw(kana: Kana): Boolean = kana.group != KanaGroup.YOON && byChar.containsKey(kana.char)
 
@@ -61,6 +65,12 @@ data class DrawingResult(
     val lookedLike: Kana?,
     /** What to fix, stroke by stroke; null when the drawing is right or too far off to say. */
     val hint: StrokeHint? = null,
+    /**
+     * The reference strokes laid over the learner's drawing (same position, size and proportions as their writing), so
+     * that the model shown with it is the one it was compared with. Null when the stroke counts differ (then only the
+     * whole shape was compared, and the plain reference is the better guide).
+     */
+    val model: List<Stroke>? = null,
 )
 
 /** The one thing about one stroke that would bring a wrong drawing closest to right. */
@@ -106,10 +116,11 @@ data class StrokeHint(val fault: StrokeFault, val stroke: Int, val drawnAs: Int 
 /**
  * Grades a handwritten kana against reference strokes.
  *
- * Both drawings are normalised (centred, uniformly scaled to a unit box) so size and position on the
- * pad do not matter. With the right stroke count, each drawn stroke is compared point-by-point with
- * the reference stroke of the same index, which also catches wrong order or direction. With a
- * different stroke count only the overall shape is compared, and the answer counts as wrong.
+ * The reference is scaled to a unit box and the drawing laid over it ([Fit]), so size, position on the pad and slightly
+ * narrow or wide proportions do not matter. With the right stroke count, each drawn stroke is matched along its length
+ * with the reference stroke of the same index ([warpedDistance]), which also catches wrong order or direction; the
+ * drawing passes when it is close on average and not clearly closer to another kana. With a different stroke count
+ * only the overall shape is compared, and the answer counts as wrong.
  */
 class HandwritingGrader(
     private val library: StrokeLibrary,
@@ -128,29 +139,42 @@ class HandwritingGrader(
         if (clean.isEmpty()) {
             return DrawingResult(false, 0f, DrawingProblem.SHAPE, reference.size, 0, null)
         }
-        val user = normalize(clean)
         val ref = normalize(reference)
+        val fit = Fit.of(clean, ref)
+        val user = fit.toReference(clean)
 
         var hint: StrokeHint? = null
         val (distance, problem) = if (user.size == ref.size) {
-            val ordered = orderedDistance(user, ref)
+            val perStroke = user.indices.map { strokeDistance(user[it], ref[it]) }
+            val ordered = perStroke.average().toFloat()
+            // Close on average, and every stroke recognisably its own (one short stroke drawn backwards hardly moves the average).
+            val close = ordered <= passDistance && perStroke.all { it <= passDistance * STROKE_LIMIT }
             val coarse = when {
-                ordered <= passDistance -> DrawingProblem.NONE
+                close && !closerKana(clean, target, ordered) -> DrawingProblem.NONE
+                // Close, but clearly closer to a look-alike.
+                close -> DrawingProblem.SHAPE
                 // Every stroke is in the right place, just drawn backwards somewhere.
                 directionFreeDistance(user, ref) <= passDistance -> DrawingProblem.STROKE_DIRECTION
                 // Right strokes, wrong order.
                 assignmentDistance(user, ref) <= passDistance -> DrawingProblem.STROKE_ORDER
                 else -> DrawingProblem.SHAPE
             }
-            if (coarse != DrawingProblem.NONE) hint = sameCountHint(user, ref, coarse == DrawingProblem.STROKE_ORDER)
-            ordered to when (hint?.fault) {
+            hint = when {
+                coarse == DrawingProblem.NONE -> null
+                close -> StrokeHint(StrokeFault.SHAPE, perStroke.indices.maxBy { perStroke[it] })
+                else -> sameCountHint(clean, user, ref, coarse == DrawingProblem.STROKE_ORDER)
+            }
+            // The score tells how close the drawing came; a stroke over its own limit counts as over the pass mark too.
+            max(ordered, perStroke.max() / STROKE_LIMIT) to when (hint?.fault) {
                 StrokeFault.ORDER -> DrawingProblem.STROKE_ORDER
                 StrokeFault.REVERSED -> DrawingProblem.STROKE_DIRECTION
                 else -> coarse
             }
         } else {
-            val shape = shapeDistance(user, ref)
-            if (user.size < ref.size) hint = missingStroke(user, reference)
+            // No stroke-by-stroke match to fit on: compare the whole shapes as both fill their box.
+            val boxed = normalize(clean)
+            val shape = shapeDistance(boxed, ref)
+            if (boxed.size < ref.size) hint = missingStroke(boxed, reference)
             shape to if (shape <= strokeCountHintDistance || hint != null) DrawingProblem.STROKE_COUNT else DrawingProblem.SHAPE
         }
         val correct = problem == DrawingProblem.NONE
@@ -160,7 +184,9 @@ class HandwritingGrader(
             .filter { it.id != target.id && library.canDraw(it) && it.char != target.char }
             .mapNotNull { other ->
                 val otherRef = normalize(library.strokesFor(other) ?: return@mapNotNull null)
-                val d = if (otherRef.size == user.size) orderedDistance(user, otherRef) else Float.MAX_VALUE
+                if (otherRef.size != user.size) return@mapNotNull null
+                val placed = Fit.of(clean, otherRef).toReference(clean)
+                val d = orderedDistance(placed, otherRef)
                 if (d <= passDistance) other to d else null
             }
             .minByOrNull { it.second }
@@ -175,6 +201,7 @@ class HandwritingGrader(
             drawnStrokes = clean.size,
             lookedLike = lookedLike,
             hint = hint,
+            model = if (clean.size == ref.size) fit.toDrawing(ref) else null,
         )
     }
 
@@ -182,7 +209,7 @@ class HandwritingGrader(
      * Same stroke count, wrong drawing: first a stroke order slip (if matching strokes up differently explains the
      * drawing), then a stroke drawn backwards, then what is most wrong with the worst stroke.
      */
-    private fun sameCountHint(user: List<Stroke>, ref: List<Stroke>, orderSure: Boolean): StrokeHint? {
+    private fun sameCountHint(drawn: List<Stroke>, user: List<Stroke>, ref: List<Stroke>, orderSure: Boolean): StrokeHint? {
         val cost = user.map { u -> ref.map { r -> strokeDistance(u, r) } }
         val perm = permutations(user.size).minBy { p -> p.indices.sumOf { cost[it][p[it]].toDouble() } }
         val misplaced = perm.indices.filter { perm[it] != it }
@@ -197,7 +224,20 @@ class HandwritingGrader(
         }?.let { return StrokeHint(StrokeFault.REVERSED, it) }
         val worst = distances.indices.maxBy { distances[it] }
         if (distances[worst] > passDistance * HOPELESS) return null
-        return StrokeHint(diagnose(user[worst], ref[worst]), worst)
+        return StrokeHint(diagnose(placedByTheOthers(drawn, ref, worst) ?: user[worst], ref[worst]), worst)
+    }
+
+    /**
+     * Stroke [i] of the drawing laid over the reference by a fit to the other strokes alone. Fitted to the whole drawing,
+     * a misplaced stroke drags the frame along: a こ with its strokes too close got blown up until its strokes read as
+     * too long. Null when the other strokes carry too little ink to fit on (a dot or two).
+     */
+    private fun placedByTheOthers(drawn: List<Stroke>, ref: List<Stroke>, i: Int): Stroke? {
+        fun ink(s: List<Stroke>) = s.sumOf { length(resample(it, SAMPLES)).toDouble() }
+        val others = ref.filterIndexed { j, _ -> j != i }
+        if (ink(others) < ink(ref) * MIN_FRAME_INK) return null
+        val fit = Fit.of(drawn.filterIndexed { j, _ -> j != i }, others)
+        return fit.toReference(listOf(drawn[i]))[0]
     }
 
     /** One stroke too few: which reference stroke has no drawn counterpart, if every drawn stroke matches one well. */
@@ -207,7 +247,7 @@ class HandwritingGrader(
         // on its own, as the drawing was: leaving out an outer stroke changes the bounding box.
         return reference.indices.map { skip ->
             val rest = normalize(reference.filterIndexed { i, _ -> i != skip })
-            skip to user.indices.maxOf { strokeDistance(user[it], rest[it]) }
+            skip to user.indices.maxOf { lockstepDistance(user[it], rest[it]) }
         }.minBy { it.second }.takeIf { it.second <= passDistance }?.let { StrokeHint(StrokeFault.MISSING, it.first) }
     }
 
@@ -281,6 +321,21 @@ class HandwritingGrader(
         }
     }
 
+    /**
+     * Whether the drawing matches another kana better than [target] (at [distance]). Close on average can still be the
+     * look-alike when two kana differ only in a small loop or hook (る for ろ, ぬ for め, ね for れ).
+     */
+    private fun closerKana(drawn: List<Stroke>, target: Kana, distance: Float): Boolean {
+        val ref = normalize(library.strokesFor(target)!!)
+        return library.all.any { (char, strokes) ->
+            if (char == target.char || strokes.size != drawn.size) return@any false
+            val other = normalize(strokes)
+            // A shape that can't be told apart from the target once size is set aside (っ for つ) is no rival.
+            orderedDistance(Fit.of(other, ref).toReference(other), ref) > passDistance * INDISTINGUISHABLE &&
+                orderedDistance(Fit.of(drawn, other).toReference(drawn), other) < distance * CLEARLY_CLOSER
+        }
+    }
+
     private fun orderedDistance(user: List<Stroke>, ref: List<Stroke>): Float =
         user.indices.map { strokeDistance(user[it], ref[it]) }.average().toFloat()
 
@@ -302,11 +357,10 @@ class HandwritingGrader(
         return total / user.size
     }
 
-    private fun strokeDistance(a: Stroke, b: Stroke): Float {
-        val ra = resample(a, SAMPLES)
-        val rb = resample(b, SAMPLES)
-        return ra.indices.map { dist(ra[it], rb[it]) }.average().toFloat()
-    }
+    private fun strokeDistance(a: Stroke, b: Stroke): Float = warpedDistance(resample(a, SAMPLES), resample(b, SAMPLES))
+
+    /** Point-by-point mean distance, without the elastic match: stricter, for telling which stroke is missing. */
+    private fun lockstepDistance(a: Stroke, b: Stroke): Float = meanDistance(resample(a, SAMPLES), resample(b, SAMPLES))
 
     /** Symmetric mean nearest-point distance between the two drawings as point clouds. */
     private fun shapeDistance(user: List<Stroke>, ref: List<Stroke>): Float {
@@ -325,6 +379,18 @@ class HandwritingGrader(
         /** A stroke further off than this (in passDistances) gets no specific hint: it is just not the right stroke. */
         private const val HOPELESS = 4f
 
+        /** Two kana whose references are this close (in passDistances) look the same once size is set aside. */
+        private const val INDISTINGUISHABLE = 0.25f
+
+        /** No single stroke may be further off than this (in passDistances), however good the rest. */
+        private const val STROKE_LIMIT = 1.25f
+
+        /** Share of the ink the other strokes must hold to place one stroke by them. */
+        private const val MIN_FRAME_INK = 0.4f
+
+        /** A look-alike wins only when the drawing is this much closer to it, so a fair but sloppy hand keeps the benefit of the doubt. */
+        private const val CLEARLY_CLOSER = 0.8f
+
         /** Reversing must cut a stroke's distance at least this much to call it backwards. */
         private const val REVERSE_GAIN = 0.6f
 
@@ -340,7 +406,37 @@ class HandwritingGrader(
         private const val CLEAR_BEND = 0.08f
         private const val BEND_DIFFERENCE = 0.06f
 
+        /** How far (in samples) the elastic match may run ahead or behind along a stroke. */
+        private const val WARP_BAND = SAMPLES / 6
+
         private fun dist(a: Point, b: Point) = hypot(a.x - b.x, a.y - b.y)
+
+        /**
+         * Mean distance between two equally sampled strokes, matching points along them elastically (dynamic time
+         * warping within [WARP_BAND]): a bar drawn a bit short or a loop a bit large shifts where the rest of the stroke
+         * falls along it, which point-by-point matching would count against every later point. Both ends stay
+         * matched to each other, so a stroke drawn backwards is still far off. Diagonal steps weigh 2 and the sum is
+         * divided by the two lengths, so lock-step matching gives exactly the plain mean distance.
+         */
+        internal fun warpedDistance(a: List<Point>, b: List<Point>): Float {
+            val n = a.size
+            val m = b.size
+            val acc = Array(n) { FloatArray(m) { Float.POSITIVE_INFINITY } }
+            for (i in 0 until n) {
+                for (j in maxOf(0, i - WARP_BAND)..minOf(m - 1, i + WARP_BAND)) {
+                    val c = dist(a[i], b[j])
+                    acc[i][j] = when {
+                        i == 0 && j == 0 -> 2 * c
+                        else -> minOf(
+                            if (i > 0 && j > 0) acc[i - 1][j - 1] + 2 * c else Float.POSITIVE_INFINITY,
+                            if (i > 0) acc[i - 1][j] + c else Float.POSITIVE_INFINITY,
+                            if (j > 0) acc[i][j - 1] + c else Float.POSITIVE_INFINITY,
+                        )
+                    }
+                }
+            }
+            return acc[n - 1][m - 1] / (n + m)
+        }
 
         private fun meanDistance(a: List<Point>, b: List<Point>) = a.indices.map { dist(a[it], b[it]) }.average().toFloat()
 
@@ -408,5 +504,62 @@ class HandwritingGrader(
             }
             return out
         }
+    }
+}
+
+/**
+ * Places a drawing over a reference: centres it on the reference and scales it to the same spread, letting its
+ * proportions differ a little (a slightly narrow or wide hand is still the same kana).
+ *
+ * Centre and spread are ink-weighted means over every stroke, not the bounding box. With the bounding box, one stroke
+ * whose tail runs a bit long moved and shrank every other stroke, so a well-placed stroke could be judged misplaced.
+ */
+internal class Fit private constructor(
+    private val from: Point,
+    private val to: Point,
+    private val sx: Float,
+    private val sy: Float,
+) {
+    fun toReference(strokes: List<Stroke>): List<Stroke> =
+        strokes.map { s -> s.map { Point((it.x - from.x) * sx + to.x, (it.y - from.y) * sy + to.y) } }
+
+    /** The reference (in its own frame) placed over the drawing. */
+    fun toDrawing(strokes: List<Stroke>): List<Stroke> =
+        strokes.map { s -> s.map { Point((it.x - to.x) / sx + from.x, (it.y - to.y) / sy + from.y) } }
+
+    private class Spread(val centre: Point, val vx: Float, val vy: Float)
+
+    companion object {
+        /** How much the drawing may be stretched along one axis (and squeezed along the other) to match. */
+        const val MAX_STRETCH = 1.15f
+        private const val TINY = 1e-6f
+
+        fun of(drawn: List<Stroke>, reference: List<Stroke>): Fit {
+            val d = spread(drawn)
+            val r = spread(reference)
+            if (d.vx + d.vy < TINY) return Fit(d.centre, r.centre, 1f, 1f)
+            // Stretch x by f and y by 1/f so the width-to-height ratios agree, within limits.
+            val f = if (d.vx < TINY || d.vy < TINY || r.vx < TINY || r.vy < TINY) 1f
+            else sqrt(sqrt((r.vx / r.vy) / (d.vx / d.vy))).coerceIn(1 / MAX_STRETCH, MAX_STRETCH)
+            val k = sqrt((r.vx + r.vy) / (d.vx * f * f + d.vy / (f * f)))
+            return Fit(d.centre, r.centre, k * f, k / f)
+        }
+
+        /** Ink-weighted centre and variance: each stroke counts by its length, so a dot hardly moves the centre. */
+        private fun spread(strokes: List<Stroke>): Spread {
+            val samples = strokes.filter { it.isNotEmpty() }.map { s ->
+                val len = (1 until s.size).sumOf { hypot(s[it].x - s[it - 1].x, s[it].y - s[it - 1].y).toDouble() }
+                HandwritingGrader.resample(s, SAMPLES) to len.coerceAtLeast(1e-3)
+            }
+            val total = samples.sumOf { it.second * SAMPLES }
+            fun mean(f: (Point) -> Float) = samples.sumOf { (pts, w) -> pts.sumOf { f(it) * w } } / total
+            val cx = mean { it.x }
+            val cy = mean { it.y }
+            val vx = mean { (it.x - cx).toFloat().let { d -> d * d } }
+            val vy = mean { (it.y - cy).toFloat().let { d -> d * d } }
+            return Spread(Point(cx.toFloat(), cy.toFloat()), vx.toFloat(), vy.toFloat())
+        }
+
+        private const val SAMPLES = 24
     }
 }

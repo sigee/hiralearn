@@ -192,7 +192,7 @@ private fun Practice(char: String, reference: List<Stroke>, grade: (List<Stroke>
         strokes = strokes,
         onStrokesChange = { strokes = it; result = null },
         guide = if (showGuide) reference else null,
-        overlay = if (result != null) reference else null,
+        overlay = result?.let { it.model ?: reference },
         highlight = result?.hint?.stroke,
         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
     )

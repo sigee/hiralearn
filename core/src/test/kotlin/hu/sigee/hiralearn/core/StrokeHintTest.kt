@@ -46,11 +46,12 @@ class StrokeHintTest {
         assertEquals(StrokeHint(StrokeFault.TOO_LOW, 1), low.hint)
         val left = grader.grade(listOf(ke[0], moved(ke[1], -28f, 0f), ke[2]), kana("け"), drawable)
         assertEquals(StrokeHint(StrokeFault.TOO_FAR_LEFT, 1), left.hint)
+        // こ with its strokes far too close: either stroke may be named, as long as it is sent the right way, not called too long.
         val ko = ref("こ")
-        assertEquals(StrokeHint(StrokeFault.TOO_HIGH, 1), grader.grade(listOf(ko[0], moved(ko[1], 0f, -30f)), kana("こ"), drawable).hint)
-        // Moving the top stroke down shrinks the box: relative to it, the bottom stroke now looks too high, which is just as true.
-        val closer = grader.grade(listOf(moved(ko[0], 0f, 30f), ko[1]), kana("こ"), drawable).hint
-        assertTrue(closer == StrokeHint(StrokeFault.TOO_LOW, 0) || closer == StrokeHint(StrokeFault.TOO_HIGH, 1), "$closer")
+        for (squeezed in listOf(listOf(ko[0], moved(ko[1], 0f, -45f)), listOf(moved(ko[0], 0f, 40f), ko[1]))) {
+            val hint = grader.grade(squeezed, kana("こ"), drawable).hint
+            assertTrue(hint == StrokeHint(StrokeFault.TOO_LOW, 0) || hint == StrokeHint(StrokeFault.TOO_HIGH, 1), "$hint")
+        }
     }
 
     @Test

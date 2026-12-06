@@ -26,7 +26,7 @@ fun drawingFeedback(result: DrawingResult, char: String, shape: String, nice: St
     }
 }
 
-/** "Stroke 2: make it longer. It is marked in red on the blue line." */
+/** "Stroke 2: make it longer. The blue lines show the model over your writing; this stroke is in red." */
 @Composable
 private fun hintText(hint: StrokeHint): String {
     val phrase = when (hint.fault) {

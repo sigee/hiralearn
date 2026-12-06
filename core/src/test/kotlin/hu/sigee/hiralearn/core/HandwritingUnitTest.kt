@@ -140,7 +140,10 @@ class GraderTest {
     @Test
     fun perfectDrawingScoresOneAndReportsCounts() {
         val r = grader.grade(ref("あ"), kana("あ"), drawable)
-        assertEquals(DrawingResult(true, 1f, DrawingProblem.NONE, 3, 3, null), r)
+        assertEquals(DrawingResult(true, 1f, DrawingProblem.NONE, 3, 3, null, model = r.model), r.copy(score = 1f))
+        assertEquals(1f, r.score, 1e-5f)
+        // Laid over a drawing that is the reference itself, the model is the reference.
+        r.model!!.flatten().zip(ref("あ").flatten()).forEach { (m, p) -> assertTrue(hypot(m.x - p.x, m.y - p.y) < 1e-3f) }
     }
 
     @Test
