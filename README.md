@@ -92,6 +92,11 @@ Adding sync then means writing a `SyncRepository` that uploads events where `syn
 events and cards, and merges them. The UI and session engine don't need to change. Room schemas are exported to
 `app/schemas/` so database migrations can be tested.
 
+Settings → Progress already exports all progress (cards, word cards, review events, the learner's words and meanings)
+to a JSON file and imports one (`app/.../data/Backup.kt`), with the same merge rules a sync will use: rows are matched
+by their permanent keys, the newer `updatedAt` wins, events are added by id, and nothing is ever deleted. So progress
+can move to a new phone without Android's own backup.
+
 ## Building
 
 Requirements: JDK 17+ and the Android SDK (compile SDK 37). The easiest way is to open the project in Android Studio.
