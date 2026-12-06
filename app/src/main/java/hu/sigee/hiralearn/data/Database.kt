@@ -163,6 +163,7 @@ abstract class ProgressDao {
 abstract class HiraLearnDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao
     abstract fun wordDao(): WordDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         fun create(context: Context): HiraLearnDatabase =

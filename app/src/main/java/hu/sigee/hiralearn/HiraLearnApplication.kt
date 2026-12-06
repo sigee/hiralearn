@@ -8,6 +8,7 @@ import java.util.Locale
 import hu.sigee.hiralearn.audio.KanaVoice
 import hu.sigee.hiralearn.core.QuestionTypes
 import hu.sigee.hiralearn.core.StrokeLibrary
+import hu.sigee.hiralearn.data.BackupRepository
 import hu.sigee.hiralearn.data.HiraLearnDatabase
 import hu.sigee.hiralearn.data.ProgressRepository
 import hu.sigee.hiralearn.data.SettingsStore
@@ -58,6 +59,7 @@ class AppContainer(context: Context) {
     private val database by lazy { HiraLearnDatabase.create(context) }
     val progress by lazy { ProgressRepository(database.progressDao()) }
     val words by lazy { WordRepository(database.wordDao(), clock) }
+    val backup by lazy { BackupRepository(database.backupDao(), clock) }
 
     /** The learner's own word meanings, kept loaded: every screen that shows a word shows its meaning. */
     val meanings: StateFlow<UserMeanings> by lazy { words.meanings.stateIn(appScope, SharingStarted.Eagerly, emptyMap()) }

@@ -203,6 +203,8 @@ fun SettingsScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
+                BackupButtons()
+                Spacer(Modifier.height(8.dp))
                 InkButton(stringResource(R.string.reset_all), { confirmReset = true }, outlined = true, seed = 9)
             }
 
