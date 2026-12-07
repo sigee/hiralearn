@@ -63,6 +63,7 @@
     <string name="hint_more_curved">give it more of a curve.</string>
     <string name="hint_straighter">make it straighter.</string>
     <string name="hint_bend_other_way">curve it the other way.</string>
+    <string name="hint_loop">give it its loop.</string>
     <string name="hint_shape">compare its shape with the red line.</string>
     <string name="nothing_learn">You\'ve learned every hiragana!</string>
     <string name="nothing_review">Nothing to review right now.</string>

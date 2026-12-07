@@ -103,6 +103,9 @@ enum class StrokeFault {
     STRAIGHTER,
     BEND_OTHER_WAY,
 
+    /** The reference stroke loops (crosses itself); the drawn one does not. */
+    LOOP,
+
     /** Off in a way none of the above describes. */
     SHAPE,
 }
@@ -148,11 +151,14 @@ class HandwritingGrader(
             val perStroke = user.indices.map { strokeDistance(user[it], ref[it]) }
             val ordered = perStroke.average().toFloat()
             // Close on average, and every stroke recognisably its own (one short stroke drawn backwards hardly moves the average).
-            val close = ordered <= passDistance && perStroke.all { it <= passDistance * STROKE_LIMIT }
+            val near = ordered <= passDistance && perStroke.all { it <= passDistance * STROKE_LIMIT }
+            // A loop is a small part of a stroke, so the distance hardly notices it missing: a check mark and an arc were a す.
+            val loopless = firstLooplessStroke(user, ref)
+            val close = near && loopless == null
             val coarse = when {
                 close && !closerKana(clean, target, ordered) -> DrawingProblem.NONE
-                // Close, but clearly closer to a look-alike.
-                close -> DrawingProblem.SHAPE
+                // Close, but clearly closer to a look-alike, or a loop left out.
+                near -> DrawingProblem.SHAPE
                 // Every stroke is in the right place, just drawn backwards somewhere.
                 directionFreeDistance(user, ref) <= passDistance -> DrawingProblem.STROKE_DIRECTION
                 // Right strokes, wrong order.
@@ -162,10 +168,12 @@ class HandwritingGrader(
             hint = when {
                 coarse == DrawingProblem.NONE -> null
                 close -> StrokeHint(StrokeFault.SHAPE, perStroke.indices.maxBy { perStroke[it] })
+                near -> StrokeHint(StrokeFault.LOOP, loopless!!)
                 else -> sameCountHint(clean, user, ref, coarse == DrawingProblem.STROKE_ORDER)
             }
-            // The score tells how close the drawing came; a stroke over its own limit counts as over the pass mark too.
-            max(ordered, perStroke.max() / STROKE_LIMIT) to when (hint?.fault) {
+            // The score tells how close the drawing came; a stroke over its own limit, or a loop left out, counts as over the
+            // pass mark too.
+            maxOf(ordered, perStroke.max() / STROKE_LIMIT, if (loopless != null) passDistance else 0f) to when (hint?.fault) {
                 StrokeFault.ORDER -> DrawingProblem.STROKE_ORDER
                 StrokeFault.REVERSED -> DrawingProblem.STROKE_DIRECTION
                 else -> coarse
@@ -187,7 +195,7 @@ class HandwritingGrader(
                 if (otherRef.size != user.size) return@mapNotNull null
                 val placed = Fit.of(clean, otherRef).toReference(clean)
                 val d = orderedDistance(placed, otherRef)
-                if (d <= passDistance) other to d else null
+                if (d <= passDistance && firstLooplessStroke(placed, otherRef) == null) other to d else null
             }
             .minByOrNull { it.second }
             ?.takeIf { it.second < distance }
@@ -332,9 +340,18 @@ class HandwritingGrader(
             val other = normalize(strokes)
             // A shape that can't be told apart from the target once size is set aside (っ for つ) is no rival.
             orderedDistance(Fit.of(other, ref).toReference(other), ref) > passDistance * INDISTINGUISHABLE &&
-                orderedDistance(Fit.of(drawn, other).toReference(drawn), other) < distance * CLEARLY_CLOSER
+                Fit.of(drawn, other).toReference(drawn).let { placed ->
+                    orderedDistance(placed, other) < distance * CLEARLY_CLOSER && firstLooplessStroke(placed, other) == null
+                }
         }
     }
+
+    /**
+     * The first stroke of [ref] that loops while its counterpart in [user] (laid over [ref]) does not come back near
+     * itself, or null. A loop drawn a little open, or smaller than the model's, still counts.
+     */
+    private fun firstLooplessStroke(user: List<Stroke>, ref: List<Stroke>): Int? =
+        ref.indices.firstOrNull { loops(ref[it]) && !loops(user[it], span = 2) && selfGap(user[it]) > LOOP_GAP }
 
     private fun orderedDistance(user: List<Stroke>, ref: List<Stroke>): Float =
         user.indices.map { strokeDistance(user[it], ref[it]) }.average().toFloat()
@@ -406,6 +423,16 @@ class HandwritingGrader(
         private const val CLEAR_BEND = 0.08f
         private const val BEND_DIFFERENCE = 0.06f
 
+        /**
+         * How far a drawn loop may stay open (unit box). Fair hands come within 0.04 of themselves; the arc drawn for the
+         * looped stroke of す in a check-mark-and-arc と stayed 0.34 away.
+         */
+        private const val LOOP_GAP = 0.1f
+
+        /** Samples along a stroke for finding loops, and how many apart two of them must be to close one. */
+        private const val LOOP_SAMPLES = 48
+        private const val LOOP_SPAN = LOOP_SAMPLES / 4
+
         /** How far (in samples) the elastic match may run ahead or behind along a stroke. */
         private const val WARP_BAND = SAMPLES / 6
 
@@ -436,6 +463,26 @@ class HandwritingGrader(
                 }
             }
             return acc[n - 1][m - 1] / (n + m)
+        }
+
+        /** Whether the stroke crosses itself somewhere a loop could be (not just where a sharp turn doubles back on itself). */
+        internal fun loops(stroke: Stroke, span: Int = LOOP_SPAN): Boolean {
+            val p = resample(stroke, LOOP_SAMPLES)
+            for (i in p.indices) for (j in i + span until p.lastIndex) if (segmentsCross(p[i], p[i + 1], p[j], p[j + 1])) return true
+            return false
+        }
+
+        /** How near the stroke comes to itself between points at least [LOOP_SPAN] samples apart. */
+        internal fun selfGap(stroke: Stroke): Float {
+            val p = resample(stroke, LOOP_SAMPLES)
+            var best = Float.POSITIVE_INFINITY
+            for (i in p.indices) for (j in i + LOOP_SPAN until p.size) best = minOf(best, dist(p[i], p[j]))
+            return best
+        }
+
+        private fun segmentsCross(a: Point, b: Point, c: Point, d: Point): Boolean {
+            fun side(p: Point, q: Point, r: Point) = (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+            return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
         }
 
         private fun meanDistance(a: List<Point>, b: List<Point>) = a.indices.map { dist(a[it], b[it]) }.average().toFloat()
