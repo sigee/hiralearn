@@ -61,6 +61,7 @@
     <string name="hint_more_curved">legyen íveltebb.</string>
     <string name="hint_straighter">legyen egyenesebb.</string>
     <string name="hint_bend_other_way">a másik irányba íveljen.</string>
+    <string name="hint_loop">legyen benne hurok.</string>
     <string name="hint_shape">vesd össze az alakját a piros vonallal.</string>
     <string name="nothing_learn">Minden hiraganát megtanultál!</string>
     <string name="nothing_review">Most nincs mit ismételni.</string>

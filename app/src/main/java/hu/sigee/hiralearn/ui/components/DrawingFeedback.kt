@@ -46,6 +46,7 @@ private fun hintText(hint: StrokeHint): String {
         StrokeFault.MORE_CURVED -> stringResource(R.string.hint_more_curved)
         StrokeFault.STRAIGHTER -> stringResource(R.string.hint_straighter)
         StrokeFault.BEND_OTHER_WAY -> stringResource(R.string.hint_bend_other_way)
+        StrokeFault.LOOP -> stringResource(R.string.hint_loop)
         StrokeFault.SHAPE -> stringResource(R.string.hint_shape)
     }
     return stringResource(R.string.hint_stroke, hint.stroke + 1, phrase) + " " + stringResource(R.string.hint_marked)

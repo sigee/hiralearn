@@ -61,6 +61,7 @@
     <string name="hint_more_curved">stärker biegen.</string>
     <string name="hint_straighter">gerader ziehen.</string>
     <string name="hint_bend_other_way">in die andere Richtung biegen.</string>
+    <string name="hint_loop">mit Schlaufe schreiben.</string>
     <string name="hint_shape">vergleiche seine Form mit der roten Linie.</string>
     <string name="nothing_learn">Du hast alle Hiragana gelernt!</string>
     <string name="nothing_review">Gerade gibt es nichts zu wiederholen.</string>
