@@ -1,5 +1,7 @@
 * text=auto eol=lf
-*.bat text eol=crlf
+# Stored byte-for-byte with CRLF (what the Gradle wrapper task writes on every OS): Dependabot commits through the
+# GitHub API, which skips eol conversion, so a converted .bat would show as modified on every checkout after its bumps.
+*.bat -text
 *.jar binary
 *.png binary
 *.webp binary
