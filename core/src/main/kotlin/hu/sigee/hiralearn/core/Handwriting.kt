@@ -156,7 +156,7 @@ class HandwritingGrader(
             val loopless = firstLooplessStroke(user, ref)
             val close = near && loopless == null
             val coarse = when {
-                close && !closerKana(clean, target, ordered) -> DrawingProblem.NONE
+                close && !closerKana(clean, target, inkDistance(user, ref)) -> DrawingProblem.NONE
                 // Close, but clearly closer to a look-alike, or a loop left out.
                 near -> DrawingProblem.SHAPE
                 // Every stroke is in the right place, just drawn backwards somewhere.
@@ -195,10 +195,12 @@ class HandwritingGrader(
                 if (otherRef.size != user.size) return@mapNotNull null
                 val placed = Fit.of(clean, otherRef).toReference(clean)
                 val d = orderedDistance(placed, otherRef)
-                if (d <= passDistance && firstLooplessStroke(placed, otherRef) == null) other to d else null
+                if (d <= passDistance && firstLooplessStroke(placed, otherRef) == null) Triple(other, d, inkDistance(placed, otherRef)) else null
             }
-            .minByOrNull { it.second }
-            ?.takeIf { it.second < distance }
+            // Which kana a drawing resembles more is judged by its ink: a short tick (the first stroke of ら or う) can't
+            // outweigh the long stroke that makes the kana.
+            .minByOrNull { it.third }
+            ?.takeIf { if (user.size == ref.size) it.third < inkDistance(user, ref) else it.second < distance }
             ?.first
 
         return DrawingResult(
@@ -330,8 +332,8 @@ class HandwritingGrader(
     }
 
     /**
-     * Whether the drawing matches another kana better than [target] (at [distance]). Close on average can still be the
-     * look-alike when two kana differ only in a small loop or hook (る for ろ, ぬ for め, ね for れ).
+     * Whether the drawing matches another kana better than [target] (at [distance], by [inkDistance]). Close on average
+     * can still be the look-alike when two kana differ only in a small loop or hook (る for ろ, ぬ for め, ね for れ).
      */
     private fun closerKana(drawn: List<Stroke>, target: Kana, distance: Float): Boolean {
         val ref = normalize(library.strokesFor(target)!!)
@@ -341,7 +343,7 @@ class HandwritingGrader(
             // A shape that can't be told apart from the target once size is set aside (っ for つ) is no rival.
             orderedDistance(Fit.of(other, ref).toReference(other), ref) > passDistance * INDISTINGUISHABLE &&
                 Fit.of(drawn, other).toReference(drawn).let { placed ->
-                    orderedDistance(placed, other) < distance * CLEARLY_CLOSER && firstLooplessStroke(placed, other) == null
+                    inkDistance(placed, other) < distance * CLEARLY_CLOSER && firstLooplessStroke(placed, other) == null
                 }
         }
     }
@@ -352,6 +354,12 @@ class HandwritingGrader(
      */
     private fun firstLooplessStroke(user: List<Stroke>, ref: List<Stroke>): Int? =
         ref.indices.firstOrNull { loops(ref[it]) && !loops(user[it], span = 2) && selfGap(user[it]) > LOOP_GAP }
+
+    /** Like [orderedDistance], but each stroke counts by the length of its reference stroke. */
+    private fun inkDistance(user: List<Stroke>, ref: List<Stroke>): Float {
+        val ink = ref.map { length(resample(it, SAMPLES)) }
+        return user.indices.sumOf { (strokeDistance(user[it], ref[it]) * ink[it]).toDouble() }.toFloat() / ink.sum()
+    }
 
     private fun orderedDistance(user: List<Stroke>, ref: List<Stroke>): Float =
         user.indices.map { strokeDistance(user[it], ref[it]) }.average().toFloat()

@@ -3,6 +3,7 @@ package hu.sigee.hiralearn.core
 import hu.sigee.hiralearn.core.Fixtures.kana
 import hu.sigee.hiralearn.core.Fixtures.strokes
 import kotlin.test.Test
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -51,5 +52,23 @@ class FieldDrawingsTest {
             val r = grader.grade(drawn, kana(char), drawable)
             assertTrue(r.correct, "$char: $r")
         }
+    }
+
+    /**
+     * A ら with a flat top bar and a corner where the curve starts: its bar is nearer the top tick of う, so on the plain
+     * average over strokes the drawing was "closer to う" and was reported as a mix-up, though its long stroke is a ら.
+     */
+    private val raWithFlatTop = listOf(
+        s(290, 492, 400, 490, 555, 493),
+        s(287, 583, 275, 650, 265, 720, 262, 770, 300, 762, 360, 745, 430, 730, 500, 735, 560, 770, 600, 830, 607, 900, 585, 960,
+            525, 1005, 445, 1025, 365, 1025),
+    )
+
+    @Test
+    fun aShortStrokeDoesNotDecideWhichKanaADrawingIs() {
+        val r = grader.grade(raWithFlatTop, kana("ら"), drawable)
+        assertNotEquals(kana("う"), r.lookedLike, "$r")
+        // And by its ink it is a fair ら.
+        assertTrue(r.correct, "$r")
     }
 }
