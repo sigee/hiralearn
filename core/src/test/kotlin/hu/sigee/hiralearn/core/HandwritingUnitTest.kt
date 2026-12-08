@@ -198,6 +198,14 @@ class GraderTest {
     }
 
     @Test
+    fun aDrawingWithAnotherStrokeCountIsReportedAsTheKanaItIs() {
+        // に drawn for こ: three strokes against two, so the look-alike is judged on its own strokes, not against こ's.
+        val r = grader.grade(ref("に"), kana("こ"), listOf(kana("に")))
+        assertFalse(r.correct)
+        assertEquals(kana("に"), r.lookedLike)
+    }
+
+    @Test
     fun theClosestCandidateWins() {
         val r2 = grader.grade(ref("ね"), kana("れ"), drawable)
         assertFalse(r2.correct)
