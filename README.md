@@ -3,6 +3,10 @@
 A native Android app (Kotlin, Jetpack Compose) that teaches Japanese hiragana: reading, writing **and** hearing them.
 It works fully offline. The data model is built so that optional online sync can be added later.
 
+The repository also holds its sister app, **KataLearn** (katakana, with loanwords), which is the same app on another
+script: both are built from the shared modules, so they look and work the same and a fix reaches both. KataLearn is
+not released yet (it still lacks katakana stroke data, so it asks writing as multiple choice).
+
 ## How learning works
 
 **Learn** picks the next unfinished lesson (あいうえお, かきくけこ … dakuten … yōon) and teaches up to 5 new kana.
@@ -72,16 +76,21 @@ or for good in Settings.
 ## Project layout
 
 ```
-core/   Pure Kotlin/JVM, no Android: kana catalogue, scheduler, session engine, handwriting grader. Unit-tested.
-app/    Android app: Compose UI, Room database, ViewModels.
-tools/  kvg2txt.py: converts KanjiVG SVGs into core/src/main/resources/hiragana_strokes.txt
+core/       Pure Kotlin/JVM, no Android: scheduler, session engine, handwriting grader, and the hiragana and
+            katakana catalogues (KanaScript: kana, look-alikes, stroke data, bundled words). Unit-tested.
+shared/     Android library: Compose UI, Room database, ViewModels, backup, reminders, translations.
+hiralearn/  The HiraLearn app (hu.sigee.hiralearn): picks Hiragana, its name, icon, texts and word meanings.
+katalearn/  The KataLearn app (hu.sigee.katalearn): the same for Katakana.
+tools/      kvg2txt.py: converts KanjiVG SVGs into core/src/main/resources/hiragana_strokes.txt
 ```
 
-Keeping all learning logic in `core` means it is tested on the JVM, and can be reused by a sync server later.
+Keeping all learning logic in `core` means it is tested on the JVM, and can be reused by a sync server later. Nothing in
+`core` or `shared` assumes a script: an app passes its `KanaScript` (in `AppFlavor`), so a later app (kanji, say) only
+needs a module like `hiralearn/`.
 
 ## Offline first, sync later
 
-All progress is stored locally in Room (`app/.../data/Database.kt`):
+All progress is stored locally in Room (`shared/.../data/Database.kt`):
 
 - `cards`: the current state per (kana, skill), with `updatedAt` for last-writer-wins conflict resolution.
 - `review_events`: an append-only log of every answer with UUID ids and a `syncedAt` column, so the logs of several
@@ -90,10 +99,10 @@ All progress is stored locally in Room (`app/.../data/Database.kt`):
 
 Adding sync then means writing a `SyncRepository` that uploads events where `syncedAt IS NULL`, downloads remote
 events and cards, and merges them. The UI and session engine don't need to change. Room schemas are exported to
-`app/schemas/` so database migrations can be tested.
+`shared/schemas/` so database migrations can be tested.
 
 Settings → Progress already exports all progress (cards, word cards, review events, the learner's words and meanings)
-to a JSON file and imports one (`app/.../data/Backup.kt`), with the same merge rules a sync will use: rows are matched
+to a JSON file and imports one (`shared/.../data/Backup.kt`), with the same merge rules a sync will use: rows are matched
 by their permanent keys, the newer `updatedAt` wins, events are added by id, and nothing is ever deleted. So progress
 can move to a new phone without Android's own backup.
 
@@ -102,14 +111,15 @@ can move to a new phone without Android's own backup.
 Requirements: JDK 17+ and the Android SDK (compile SDK 37). The easiest way is to open the project in Android Studio.
 
 ```
-./gradlew :core:test          # learning logic unit tests
-./gradlew :app:assembleDebug  # build the APK
-./gradlew :app:installDebug   # install on a connected device / emulator
+./gradlew :core:test                # learning logic unit tests
+./gradlew :hiralearn:assembleDebug  # build the HiraLearn APK (:katalearn:assembleDebug for KataLearn)
+./gradlew :hiralearn:installDebug   # install on a connected device / emulator
 ```
 
 ## Releasing
 
-CI (`.github/workflows/ci.yml`) checks every pull request and every commit on `master`. A release is a version tag:
+CI (`.github/workflows/ci.yml`) checks every pull request and every commit on `master`. A HiraLearn release is a version
+tag:
 
 1. Tag a commit on `master` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The tag is the version;
    nothing in the code needs bumping.

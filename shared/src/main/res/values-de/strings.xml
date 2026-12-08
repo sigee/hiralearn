@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu">Menü</string>
+    <string name="back">Zurück</string>
+    <string name="kana_chart">Kana-Tabelle</string>
+    <string name="settings">Einstellungen</string>
+    <string name="inked_count">%1$d von %2$d in Tusche</string>
+    <string name="to_review">%d zu wiederholen</string>
+    <string name="review_hint">Beantworte sie jetzt, bevor sie dir entgleiten.</string>
+    <string name="review_now">Jetzt wiederholen</string>
+    <string name="all_caught_up">Alles erledigt</string>
+    <string name="first_kana_hint">Lerne deine ersten Kana, um mit dem Wiederholen zu beginnen.</string>
+    <string name="next_review_in">Nächste Wiederholung in %s.</string>
+    <string name="practice_anyway">Trotzdem üben</string>
+    <string name="practice_hint">Fehler holen Kana trotzdem früher zurück; richtige Antworten verschieben die nächste Wiederholung nicht.</string>
+    <string name="all_inked">Alle Kana sind in Tusche!</string>
+    <string name="keep_reviewing">Wiederhole weiter, damit die Tusche dunkel bleibt.</string>
+    <string name="next_lesson">Als Nächstes: %s</string>
+    <string name="learn_n_new">%d neue lernen</string>
+    <string name="duration_min">%d Min.</string>
+    <string name="duration_h_min">%1$d Std. %2$d Min.</string>
+    <string name="stage_new">neu</string>
+    <string name="stage_learning">am Lernen</string>
+    <string name="stage_familiar">vertraut</string>
+    <string name="stage_strong">gefestigt</string>
+    <string name="also_typed_as">auch getippt als %s</string>
+    <string name="stroke_order">Strichfolge</string>
+    <string name="not_learned_yet">Noch nicht gelernt: nur ein blasser Umriss.</string>
+    <string name="skill_reading">Lesen</string>
+    <string name="skill_writing">Schreiben</string>
+    <string name="skill_listening">Hören</string>
+    <string name="due_now">jetzt fällig</string>
+    <string name="next_review_in_short">nächste Wiederholung in %s</string>
+    <string name="level_line">Stufe %1$d von %2$d · %3$s\n%4$d richtig · %5$d falsch</string>
+    <string name="practise_writing">Schreiben üben</string>
+    <string name="free_practice">Freies Üben: ändert deinen Fortschritt nicht.</string>
+    <string name="show_guide">Vorlage zeigen</string>
+    <string name="clear">Löschen</string>
+    <string name="check">Prüfen</string>
+    <string name="looks_right">Sieht richtig aus!</string>
+    <string name="draw_order">Richtige Form, aber die Strichfolge stimmt nicht.</string>
+    <string name="draw_direction">Richtige Form, aber ein Strich geht in die falsche Richtung.</string>
+    <string name="draw_compare">Nicht ganz. Vergleiche mit der blauen Linie.</string>
+    <string name="draw_nice">Schön geschrieben.</string>
+    <string name="draw_shape">Das sieht noch nicht wie %s aus. Die blaue Linie zeigt, wie es aussehen sollte.</string>
+    <string name="hint_stroke">%1$d. Strich: %2$s</string>
+    <string name="hint_marked">Blau ist die Vorlage über deiner Schrift, dieser Strich ist rot.</string>
+    <string name="hint_order">du hast ihn als %1$d. gezogen. Achte auf die Reihenfolge.</string>
+    <string name="hint_missing">fehlt.</string>
+    <string name="hint_reversed">in die andere Richtung ziehen.</string>
+    <string name="hint_too_high">tiefer setzen.</string>
+    <string name="hint_too_low">höher setzen.</string>
+    <string name="hint_too_far_left">weiter rechts setzen.</string>
+    <string name="hint_too_far_right">weiter links setzen.</string>
+    <string name="hint_too_long">kürzer ziehen.</string>
+    <string name="hint_too_short">länger ziehen.</string>
+    <string name="hint_steeper">steiler ziehen.</string>
+    <string name="hint_flatter">flacher ziehen.</string>
+    <string name="hint_slant">in die andere Richtung neigen.</string>
+    <string name="hint_angle">drehen, bis der Winkel passt.</string>
+    <string name="hint_more_curved">stärker biegen.</string>
+    <string name="hint_straighter">gerader ziehen.</string>
+    <string name="hint_bend_other_way">in die andere Richtung biegen.</string>
+    <string name="hint_loop">mit Schlaufe schreiben.</string>
+    <string name="hint_shape">vergleiche seine Form mit der roten Linie.</string>
+    <string name="nothing_learn">Du hast alle Kana gelernt!</string>
+    <string name="nothing_review">Gerade gibt es nichts zu wiederholen.</string>
+    <string name="nothing_practice">Lerne zuerst ein paar Kana, dann kannst du sie hier üben.</string>
+    <string name="new_kana">Neues Kana</string>
+    <string name="got_it">Verstanden</string>
+    <string name="yoon_explanation">%1$s (%2$s) + kleines %3$s (%4$s) → %5$s\nDas kleine Kana wird halb so groß unten links in sein Kästchen geschrieben.</string>
+    <string name="cant_draw">Kann gerade nicht zeichnen</string>
+    <string name="dont_know">Weiß ich nicht</string>
+    <string name="prompt_type">Tippe die Lesung</string>
+    <string name="prompt_reading_choice">Wie liest man das?</string>
+    <string name="prompt_writing_choice">Welches ist das?</string>
+    <string name="prompt_trace">Nachzeichnen</string>
+    <string name="prompt_write">Schreib es</string>
+    <string name="prompt_listening_choice">Welches hörst du?</string>
+    <string name="prompt_listening_write">Schreib, was du hörst</string>
+    <string name="play_sound">Ton abspielen</string>
+    <string name="reading_in_romaji">Lesung in Rōmaji</string>
+    <string name="correct">Richtig!</string>
+    <string name="not_quite">Nicht ganz</string>
+    <string name="kana_is">ist „%s“</string>
+    <string name="you_answered">Du hast %1$s (%2$s) geantwortet. Sie sehen sich ähnlich, deshalb kommen beide bald wieder.</string>
+    <string name="versus">vs</string>
+    <string name="i_was_right">Ich hatte recht</string>
+    <string name="continue_">Weiter</string>
+    <string name="hide_feedback">Meldung ausblenden</string>
+    <string name="show_feedback">Meldung einblenden</string>
+    <string name="feedback_panel">Nach einer Antwort</string>
+    <string name="feedback_panel_hint">Ob die Meldung unter der Frage geöffnet oder eingeklappt erscheint. Klapp sie ein, um deine Zeichnung oder die Antworten zu sehen.</string>
+    <string name="feedback_remember">Wie zuletzt</string>
+    <string name="feedback_open">Geöffnet</string>
+    <string name="feedback_folded">Eingeklappt</string>
+    <string name="lesson_complete">Lektion geschafft</string>
+    <string name="review_complete">Wiederholung geschafft</string>
+    <string name="practice_complete">Übung geschafft</string>
+    <string name="drill_complete">Übung geschafft</string>
+    <string name="nothing_drill">Gerade gibt es keine Verwechslungen zum Üben.</string>
+    <string name="confusions_title">Deine Verwechslungen</string>
+    <string name="confusions_hint">Diese Paare verwechselst du am häufigsten. Eine kurze Übung stellt sie direkt gegenüber.</string>
+    <string name="drill_these">Diese üben</string>
+    <string name="score">%1$d von %2$d richtig (%3$d%%)</string>
+    <string name="learned">Gelernt</string>
+    <string name="learned_hint">Sie kommen in ein paar Stunden zur Wiederholung zurück.</string>
+    <string name="needs_practice">Braucht mehr Übung</string>
+    <string name="needs_practice_hint">Diese werden früher wieder abgefragt.</string>
+    <string name="done">Fertig</string>
+    <string name="quit_session">Sitzung beenden</string>
+    <string name="undo_stroke">Strich rückgängig</string>
+    <string name="replay_stroke_order">Strichfolge erneut abspielen</string>
+    <string name="appearance">Darstellung</string>
+    <string name="theme_system">Wie das Telefon</string>
+    <string name="theme_paper">Papier</string>
+    <string name="theme_night">Nachttusche</string>
+    <string name="language">Sprache</string>
+    <string name="question_types">Fragetypen</string>
+    <string name="question_types_hint">Gilt für Wiederholen und Üben. Lesen braucht Auswahl oder Tippen, Schreiben braucht Auswahl oder Zeichnen; ein Schalter ist gesperrt, wenn danach nichts mehr abgefragt werden könnte.</string>
+    <string name="qt_choice">Auswahl</string>
+    <string name="qt_choice_hint">Wähle die Lesung oder das Kana aus vier Möglichkeiten.</string>
+    <string name="qt_typing">Tippen</string>
+    <string name="qt_typing_hint">Tippe die Lesung in Rōmaji.</string>
+    <string name="qt_drawing">Zeichnen</string>
+    <string name="qt_drawing_hint">Schreibe das Kana von Hand. Gilt auch fürs Nachzeichnen und Schreiben beim Lernen neuer Kana.</string>
+    <string name="qt_listening">Hören</string>
+    <string name="qt_listening_hint">Hör ein Kana und wähle oder schreibe es. Nutzt die japanische Sprachausgabe des Handys.</string>
+    <string name="auto_advance">Automatisch weiter</string>
+    <string name="auto_advance_hint">Nach einer richtigen Antwort kommt die nächste Aufgabe von selbst. Nach einem Fehler wartet die App immer auf dich.</string>
+    <string name="no_japanese_voice">Auf diesem Handy gibt es keine japanische Sprachausgabe, deshalb ist Hören aus. Installiere eine und komm dann zurück.</string>
+    <string name="install_voice">Japanische Stimme installieren</string>
+    <string name="no_voice_settings">Keine Einstellungen für die Sprachausgabe auf diesem Handy gefunden.</string>
+    <string name="progress">Fortschritt</string>
+    <string name="progress_local">Dein Fortschritt wird auf diesem Gerät gespeichert. Exportiere ihn in eine Datei, um eine Kopie zu behalten oder ihn auf ein anderes Gerät mitzunehmen.</string>
+    <string name="export_progress">Fortschritt exportieren</string>
+    <string name="import_progress">Fortschritt importieren</string>
+    <string name="export_done">Fortschritt exportiert</string>
+    <string name="export_failed">Die Datei konnte nicht gespeichert werden</string>
+    <string name="import_title">Fortschritt importieren?</string>
+    <string name="import_text">Diese Datei enthält:\nKarten: %1$d\nAntworten: %2$d\nEigene Wörter: %3$d\n\nSie wird mit dem Fortschritt auf diesem Gerät zusammengeführt: Von jeder Karte bleibt der zuletzt geänderte Stand. Nichts wird gelöscht.</string>
+    <string name="import_confirm">Importieren</string>
+    <string name="import_done">Fortschritt importiert</string>
+    <string name="import_nothing_new">Nichts Neues in dieser Datei</string>
+    <string name="import_not_backup">Das ist keine Fortschrittsdatei dieser App</string>
+    <string name="import_newer">Diese Datei stammt aus einer neueren Version der App. Aktualisiere die App, um sie zu importieren.</string>
+    <string name="import_damaged">Die Datei ist beschädigt und kann nicht importiert werden</string>
+    <string name="import_failed">Die Datei konnte nicht geöffnet werden</string>
+    <string name="reset_all">Gesamten Fortschritt zurücksetzen</string>
+    <string name="developer">Entwickler (nur Debug-Versionen)</string>
+    <string name="developer_hint">Macht alle gelernten Kana sofort fällig, damit sich das Wiederholen ohne Warten testen lässt.</string>
+    <string name="make_all_due">Alle jetzt fällig machen</string>
+    <string name="demo_progress">Mit Demo-Fortschritt füllen</string>
+    <string name="about">Über</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="about_text">Strichfolgen-Daten aus KanjiVG von Ulrich Apel (CC BY-SA 3.0). Schriften: Klee One, Noto Serif JP und Noto Serif (SIL Open Font License 1.1).</string>
+    <string name="licenses">Lizenzen</string>
+    <string name="licenses_strokes_title">Strichfolge</string>
+    <string name="licenses_strokes_text">Die Strichfolgen-Daten stammen aus KanjiVG von Ulrich Apel, lizenziert unter Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 3.0. Für diese App wurden sie von SVG-Pfaden in Punktlisten umgewandelt; die umgewandelten Daten stehen unter derselben Lizenz.</string>
+    <string name="licenses_fonts_title">Schriften</string>
+    <string name="licenses_fonts_text">Die App enthält Teilmengen dieser Schriften (nur die verwendeten Zeichen), lizenziert unter der SIL Open Font License 1.1.</string>
+    <string name="licenses_libraries_title">Open-Source-Bibliotheken</string>
+    <string name="licenses_libraries_text">Erstellt mit diesen Bibliotheken, lizenziert unter der Apache License 2.0.</string>
+    <string name="show_licence_text">Lizenztext anzeigen</string>
+    <string name="hide_licence_text">Lizenztext ausblenden</string>
+    <string name="licenses_english_note">Die Lizenztexte werden in ihrer englischen Originalfassung angezeigt.</string>
+    <string name="reset_title">Gesamten Fortschritt zurücksetzen?</string>
+    <string name="reset_text">Alle gelernten Kana und ihr Wiederholungsverlauf werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="words_title">Wörter</string>
+    <string name="words_hint">Echte Wörter aus den Kana, die du kennst: lies, schreib und hör sie. Verwechselte Kana kommen früher wieder.</string>
+    <string name="read_now">Starten</string>
+    <string name="prompt_word_choice">Wie liest man dieses Wort?</string>
+    <string name="prompt_word_type">Tippe die Lesung des Wortes</string>
+    <string name="word_means">bedeutet „%s“</string>
+    <string name="word_misread">Du hast %1$s (%2$s) als %3$s (%4$s) gelesen. Beide kommen bald wieder.</string>
+    <string name="prompt_word_write_choice">Wie schreibt man dieses Wort?</string>
+    <string name="prompt_word_write">Schreib dieses Wort</string>
+    <string name="prompt_word_listen_choice">Welches Wort hörst du?</string>
+    <string name="prompt_word_listen_write">Schreib das Wort, das du hörst</string>
+    <string name="word_mixed_up">%1$s (%2$s) wurde mit %3$s (%4$s) verwechselt. Beide kommen bald wieder.</string>
+    <string name="word_next_kana">Nächstes Kana</string>
+    <string name="word_kana_cell">Kana %1$d von %2$d</string>
+    <string name="words_complete">Wörter geschafft</string>
+    <string name="words_read">Auf Anhieb richtig</string>
+    <string name="nothing_words">Schließe deine erste Lektion ab, dann gibt es Wörter zu lesen.</string>
+    <string name="new_words">Neue Wörter zum Lesen</string>
+    <string name="new_word">Neues Wort</string>
+    <string name="missed_words">Diese Wörter noch einmal üben</string>
+    <string name="read_them_now">Jetzt lesen</string>
+    <string name="glossary">Wörterliste</string>
+    <string name="glossary_hint">Tippe auf ein Wort, um nur dieses zu üben: Lesen, Schreiben und Hören.</string>
+    <string name="glossary_search">Suchen (Kana, Rōmaji oder Bedeutung)</string>
+    <string name="glossary_no_match">Kein passendes Wort.</string>
+    <string name="practise_word">Dieses Wort üben</string>
+    <plurals name="words_locked">
+        <item quantity="one">%d weiteres Wort kommt mit späteren Lektionen</item>
+        <item quantity="other">%d weitere Wörter kommen mit späteren Lektionen</item>
+    </plurals>
+    <plurals name="practise_shown">
+        <item quantity="one">Dieses Wort üben</item>
+        <item quantity="other">Diese %d Wörter üben</item>
+    </plurals>
+    <plurals name="words_available">
+        <item quantity="one">%d Wort kannst du schon lesen</item>
+        <item quantity="other">%d Wörter kannst du schon lesen</item>
+    </plurals>
+    <plurals name="draw_stroke_count">
+        <item quantity="one">%1$s hat %2$d Strich, du hast %3$d gezeichnet.</item>
+        <item quantity="other">%1$s hat %2$d Striche, du hast %3$d gezeichnet.</item>
+    </plurals>
+    <plurals name="mixed_up_count">
+        <item quantity="one">einmal verwechselt</item>
+        <item quantity="other">%d-mal verwechselt</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tagen</item>
+    </plurals>
+    <plurals name="cards_due_now">
+        <item quantity="one">%d Karte ist jetzt fällig</item>
+        <item quantity="other">%d Karten sind jetzt fällig</item>
+    </plurals>
+    <string-array name="lesson_titles">
+        <item>Vokale</item>
+        <item>K-Reihe</item>
+        <item>S-Reihe</item>
+        <item>T-Reihe</item>
+        <item>N-Reihe</item>
+        <item>H-Reihe</item>
+        <item>M-Reihe</item>
+        <item>Y-Reihe</item>
+        <item>R-Reihe</item>
+        <item>W-Reihe &amp; N</item>
+        <item>G-Reihe</item>
+        <item>Z-Reihe</item>
+        <item>D-Reihe</item>
+        <item>B-Reihe</item>
+        <item>P-Reihe</item>
+        <item>KY &amp; SH</item>
+        <item>CH &amp; NY</item>
+        <item>HY &amp; MY</item>
+        <item>RY &amp; GY</item>
+        <item>J &amp; BY</item>
+        <item>PY</item>
+    </string-array>
+    <string-array name="group_titles">
+        <item>Grundlegende Kana</item>
+        <item>Dakuten &amp; Handakuten</item>
+        <item>Kombinationen (Yōon)</item>
+    </string-array>
+
+    <!-- Daily review reminder -->
+    <string name="reminder">Tägliche Erinnerung</string>
+    <string name="reminder_switch">Ans Wiederholen erinnern</string>
+    <string name="reminder_hint">Eine Benachrichtigung zu dieser Uhrzeit, wenn Kana fällig sind. Wenn du alles erledigt hast, kommt nichts.</string>
+    <string name="reminder_time">Uhrzeit</string>
+    <string name="reminder_blocked">Benachrichtigungen für diese App sind ausgeschaltet, daher kann keine Erinnerung erscheinen.</string>
+    <string name="open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
+    <string name="ok">OK</string>
+    <string name="reminder_channel">Wiederholungs-Erinnerungen</string>
+    <string name="reminder_channel_desc">Ein täglicher Hinweis, wenn Kana zum Wiederholen fällig sind.</string>
+    <plurals name="reminder_title">
+        <item quantity="one">%d Kana wartet auf dich</item>
+        <item quantity="other">%d Kana warten auf dich</item>
+    </plurals>
+    <string name="reminder_text">Wiederhole sie jetzt, bevor sie dir entgleiten.</string>
+    <string name="meaning_language">de</string>
+    <string name="add_word">Wort hinzufügen</string>
+    <string name="edit_word">Wort bearbeiten</string>
+    <string name="glossary_add_hint">Mit + fügst du eigene Wörter hinzu. Mit dem Stift änderst du die Bedeutung eines Wortes.</string>
+    <string name="word_input">Wort (Kana oder Rōmaji)</string>
+    <string name="word_check_empty">Gib das Wort in Kana ein, oder in Rōmaji, dann wird es umgewandelt.</string>
+    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Kana aus den Lektionen (kein kleines Tsu, kein Längenstrich).</string>
+    <string name="word_check_too_long">Ein Wort darf höchstens %1$d Kana haben.</string>
+    <string name="word_check_duplicate">%1$s steht schon in der Wörterliste.</string>
+    <string name="meanings_title">Bedeutung</string>
+    <string name="meanings_hint">Fülle die Sprachen aus, die du kennst. Wo eine fehlt, wird die Bedeutung in einer anderen Sprache mit ihrem Sprachkürzel gezeigt.</string>
+    <string name="meaning_needed">Gib eine Bedeutung in mindestens einer Sprache an.</string>
+    <string name="save">Speichern</string>
+    <string name="delete_word">Wort löschen</string>
+    <string name="delete_word_title">%1$s löschen?</string>
+    <string name="delete_word_text">Das Wort verschwindet aus der Wörterliste. Was du über seine Kana gelernt hast, bleibt.</string>
+    <string name="delete">Löschen</string>
+    <string name="restore_meanings">Ursprüngliche Bedeutungen wiederherstellen</string>
+    <string name="bundled_word_note">Dieses Wort gehört zur App: Du kannst seine Bedeutungen ändern, aber nicht seine Schreibweise.</string>
+    <string name="no_meaning">In dieser Sprache noch ohne Bedeutung</string>
+    <string name="add_meaning">Bedeutung hinzufügen</string>
+    <string name="missing_meaning_filter">Ohne Bedeutung (%1$d)</string>
+    <string name="my_word_locked">Lesbar, sobald du %1$s gelernt hast</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HiraLearn's texts for strings the shared module words neutrally (they name the app or its script). -->
+<resources>
+    <string name="app_name" translatable="false">HiraLearn</string>
+    <string name="all_inked">Every hiragana is inked!</string>
+    <string name="nothing_learn">You\'ve learned every hiragana!</string>
+    <string name="import_not_backup">This isn\'t a HiraLearn progress file</string>
+    <string name="import_newer">This file is from a newer version of HiraLearn. Update the app to import it.</string>
+    <string name="reminder_blocked">Notifications are turned off for HiraLearn, so no reminder can be shown.</string>
+    <string name="word_input">Word (hiragana or rōmaji)</string>
+    <string name="word_check_empty">Type the word in hiragana, or in rōmaji to have it converted.</string>
+    <string name="word_check_unsupported">“%1$s” can\'t be used: only the hiragana the lessons teach (no small tsu, no long-vowel mark, no katakana).</string>
+    <string-array name="group_titles">
+        <item>Basic hiragana</item>
+        <item>Dakuten &amp; handakuten</item>
+        <item>Combinations (yōon)</item>
+    </string-array>
+</resources>

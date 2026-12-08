@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HiraLearn's texts for strings the shared module words neutrally (they name the app or its script). -->
+<resources>
+    <string name="all_inked">Minden hiragana tintával megírva!</string>
+    <string name="nothing_learn">Minden hiraganát megtanultál!</string>
+    <string name="import_not_backup">Ez nem HiraLearn haladásfájl</string>
+    <string name="import_newer">Ez a fájl a HiraLearn egy újabb verziójából való. Frissítsd az alkalmazást az importáláshoz.</string>
+    <string name="reminder_blocked">A HiraLearn értesítései ki vannak kapcsolva, így nem jelenhet meg emlékeztető.</string>
+    <string name="word_input">Szó (hiragana vagy rōmaji)</string>
+    <string name="word_check_empty">Írd be a szót hiraganával, vagy rōmajival, és átírjuk.</string>
+    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított hiragana (kis tsu, hosszú magánhangzó jele és katakana nélkül).</string>
+    <string-array name="group_titles">
+        <item>Alap hiragana</item>
+        <item>Dakuten és handakuten</item>
+        <item>Összetételek (yōon)</item>
+    </string-array>
+</resources>

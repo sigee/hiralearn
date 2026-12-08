@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HiraLearn"
-include(":app", ":core")
+rootProject.name = "Moji"
+include(":hiralearn", ":katalearn", ":shared", ":core")

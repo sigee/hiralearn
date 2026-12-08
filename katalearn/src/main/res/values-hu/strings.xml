@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KataLearn's texts for strings the shared module words neutrally (they name the app or its script). -->
+<resources>
+    <string name="all_inked">Minden katakana tintával megírva!</string>
+    <string name="nothing_learn">Minden katakanát megtanultál!</string>
+    <string name="import_not_backup">Ez nem KataLearn haladásfájl</string>
+    <string name="import_newer">Ez a fájl a KataLearn egy újabb verziójából való. Frissítsd az alkalmazást az importáláshoz.</string>
+    <string name="reminder_blocked">A KataLearn értesítései ki vannak kapcsolva, így nem jelenhet meg emlékeztető.</string>
+    <string name="word_input">Szó (katakana vagy rōmaji)</string>
+    <string name="word_check_empty">Írd be a szót katakanával, vagy rōmajival, és átírjuk.</string>
+    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított katakana (kis tsu, hosszú magánhangzó jele és hiragana nélkül).</string>
+    <string-array name="group_titles">
+        <item>Alap katakana</item>
+        <item>Dakuten és handakuten</item>
+        <item>Összetételek (yōon)</item>
+    </string-array>
+</resources>

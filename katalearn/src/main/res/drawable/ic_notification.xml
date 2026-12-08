@@ -1,0 +1,23 @@
+<!-- Status-bar icon: the launcher's brushed "a" (ア), cropped to its strokes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="88"
+    android:viewportHeight="88">
+    <group
+        android:translateX="-21"
+        android:translateY="-20">
+        <path
+            android:pathData="M34,38 C52,37 72,36 92,33 C88,46 80,56 68,62"
+            android:strokeWidth="9"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M58,50 C60,66 56,84 38,100"
+            android:strokeWidth="9"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
