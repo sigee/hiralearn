@@ -1,6 +1,7 @@
-# Builds the signed HiraLearn Play bundle for a version tag (v0.1.0) and publishes it as a GitHub Release. KataLearn has
-# no release yet; it will get tags of its own.
-# Upload the .aab to Play Console by hand. One-time setup (secrets, environment, tag rules) is in README → Releasing.
+# Builds the signed Play bundles of both apps (HiraLearn, KataLearn) for a version tag (v0.1.0) and publishes them as one
+# GitHub Release. The apps share their code and are released together with the same version.
+# Upload each .aab to its app in Play Console by hand. One-time setup (secrets, environment, tag rules) is in README →
+# Releasing.
 name: Release
 
 on:
@@ -16,13 +17,14 @@ concurrency:
 
 jobs:
   release:
-    name: Signed bundle and GitHub Release
+    name: Signed bundles and GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The signing secrets live in this environment, which only v* tags may use.
     environment: release
     env:
       TAG: ${{ github.ref_name }}
+      APPS: hiralearn katalearn
       # Play needs a new, higher versionCode for every upload. The run number only grows (a re-run keeps it). If this
       # workflow is ever deleted and recreated, the count restarts at 1: set the repository variable
       # VERSION_CODE_OFFSET to the last code Play has so new codes continue above it.
@@ -70,31 +72,37 @@ jobs:
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Secret HIRALEARN_KEYSTORE_BASE64 is not set."; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
 
-      - name: Test and build the signed bundle
+      # Both apps are signed with the same upload key (the secrets keep their HIRALEARN_ names from before the split).
+      - name: Test and build the signed bundles
         env:
           HIRALEARN_STORE_FILE: ${{ runner.temp }}/upload.jks
           HIRALEARN_STORE_PASSWORD: ${{ secrets.HIRALEARN_STORE_PASSWORD }}
           HIRALEARN_KEY_ALIAS: ${{ secrets.HIRALEARN_KEY_ALIAS }}
           HIRALEARN_KEY_PASSWORD: ${{ secrets.HIRALEARN_KEY_PASSWORD }}
-        run: ./gradlew :core:test :hiralearn:bundleRelease -Phiralearn.versionCode="$FINAL_CODE" -Phiralearn.versionName="$VERSION_NAME"
+        run: |
+          tasks=(:core:test :shared:testDebugUnitTest)
+          for app in $APPS; do tasks+=(":$app:testDebugUnitTest" ":$app:bundleRelease"); done
+          ./gradlew "${tasks[@]}" -Pmoji.versionCode="$FINAL_CODE" -Pmoji.versionName="$VERSION_NAME"
 
       - name: Remove the upload key
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-      # Without signing secrets the build succeeds but leaves the bundle unsigned, which Play rejects.
-      - name: Check the signature
+      # Without signing secrets the build succeeds but leaves the bundles unsigned, which Play rejects.
+      - name: Check the signatures
         run: |
-          aab=hiralearn/build/outputs/bundle/release/hiralearn-release.aab
-          if ! jarsigner -verify "$aab" | grep -q "jar verified"; then
-            echo "::error::The bundle is not signed. Check the signing secrets."; exit 1
-          fi
-          echo "Upload certificate (compare with Play Console → App integrity):"
-          keytool -printcert -jarfile "$aab" | grep -E "Owner|SHA1|SHA256"
           mkdir dist
-          cp "$aab" "dist/hiralearn-$VERSION_NAME-$FINAL_CODE.aab"
-          # Play reads the R8 mapping from inside the bundle; this copy is for decoding stack traces yourself.
-          cp hiralearn/build/outputs/mapping/release/mapping.txt "dist/mapping-$VERSION_NAME-$FINAL_CODE.txt"
+          for app in $APPS; do
+            aab=$app/build/outputs/bundle/release/$app-release.aab
+            if ! jarsigner -verify "$aab" | grep -q "jar verified"; then
+              echo "::error::The $app bundle is not signed. Check the signing secrets."; exit 1
+            fi
+            echo "$app upload certificate (compare with Play Console → App integrity):"
+            keytool -printcert -jarfile "$aab" | grep -E "Owner|SHA1|SHA256"
+            cp "$aab" "dist/$app-$VERSION_NAME-$FINAL_CODE.aab"
+            # Play reads the R8 mapping from inside the bundle; this copy is for decoding stack traces yourself.
+            cp "$app/build/outputs/mapping/release/mapping.txt" "dist/$app-mapping-$VERSION_NAME-$FINAL_CODE.txt"
+          done
 
       # Notes from the Conventional Commits since the previous tag, grouped by cliff.toml.
       - name: Generate release notes
@@ -115,8 +123,8 @@ jobs:
           else
             echo "No user-facing changes recorded." > "$notes"
           fi
-          printf '\n---\nversionCode %s\n' "$FINAL_CODE" >> "$notes"
+          printf '\n---\nversionCode %s (both apps)\n' "$FINAL_CODE" >> "$notes"
           gh release create "$TAG" dist/* \
             --verify-tag \
-            --title "HiraLearn $VERSION_NAME" \
+            --title "HiraLearn & KataLearn $VERSION_NAME" \
             --notes-file "$notes"

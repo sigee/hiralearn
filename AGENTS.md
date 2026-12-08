@@ -52,8 +52,8 @@ Release signing uses the Play *upload key*. Put a `keystore.properties` in the p
 `*.jks`/`*.keystore`) with `storeFile` (path relative to the root), `storePassword`, `keyAlias` and `keyPassword`, or
 set `HIRALEARN_STORE_FILE`, `HIRALEARN_STORE_PASSWORD`, `HIRALEARN_KEY_ALIAS` and `HIRALEARN_KEY_PASSWORD`. Without
 either, release builds come out unsigned. Don't set `versionCode` or `versionName` by hand: the release workflow sets
-them from its run number and the tag. A release is a `v1.2.3` tag on `master` (see README → Releasing); local builds
-are `0.0.0-dev`.
+them from its run number and the tag. A release is a `v1.2.3` tag on `master`, which releases both
+apps with the same version (see README → Releasing); local builds are `0.0.0-dev`.
 
 Backup (`shared/src/main/res/xml/data_extraction_rules.xml`, `backup_rules.xml`) includes only `hiralearn.db` (with WAL files) and the
 `settings` prefs. A new database file or prefs file that holds user data must be added to both.
