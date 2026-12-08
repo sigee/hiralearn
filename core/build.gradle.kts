@@ -24,8 +24,8 @@ tasks.test {
 // for each change, so it measures whether the tests really pin down the learning logic, not just run it.
 pitest {
     pitestVersion.set(libs.versions.pitest)
-    targetClasses.set(listOf("hu.sigee.hiralearn.core.*"))
-    targetTests.set(listOf("hu.sigee.hiralearn.core.*"))
+    targetClasses.set(listOf("hu.sigee.moji.core.*"))
+    targetTests.set(listOf("hu.sigee.moji.core.*"))
     threads.set(Runtime.getRuntime().availableProcessors())
     outputFormats.set(listOf("HTML", "XML"))
     timestampedReports.set(false)

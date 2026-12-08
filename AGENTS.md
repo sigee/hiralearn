@@ -1,17 +1,30 @@
 # AGENTS.md
 
-Guidance for AI coding agents (and humans) working on HiraLearn. See `README.md` for what the app does.
+Guidance for AI coding agents (and humans) working on HiraLearn and KataLearn. See `README.md` for what the apps do.
 
 ## Project
 
-Native Android app teaching Japanese hiragana (reading and writing) with Memrise-style spaced repetition.
-Offline first; optional online sync is planned, so keep the data model sync-friendly (see below).
+Native Android apps teaching Japanese kana (reading, writing, listening) with Memrise-style spaced repetition: **HiraLearn**
+(hiragana, native words) and **KataLearn** (katakana, loanwords; not released yet). They are one app built for two
+scripts: same look, same behaviour, shared code, so a fix lands in both. Offline first; optional online sync is planned,
+so keep the data model sync-friendly (see below).
 
-- `core/`: pure Kotlin/JVM library, **no Android dependencies**. Kana catalogue (`Kana.kt`), scheduler
-  (`Scheduler.kt`), session engine (`StudySession.kt`), handwriting grader (`Handwriting.kt`), stroke data
-  (`src/main/resources/hiragana_strokes.txt`).
-- `app/`: Android app. Jetpack Compose + Material 3 UI, Room persistence, ViewModels, manual DI (`AppContainer` in
-  `HiraLearnApplication.kt`), navigation-compose with string routes (`MainActivity.kt`).
+- `core/` (package `hu.sigee.moji.core`): pure Kotlin/JVM library, **no Android dependencies**. Scheduler
+  (`Scheduler.kt`), session engine (`StudySession.kt`), handwriting grader (`Handwriting.kt`), and the scripts:
+  `KanaScript` (`Kana.kt`: catalogue, look-alikes, stroke data, bundled words, rōmaji conversion) with its two instances
+  `Hiragana.kt` and `Katakana.kt`; stroke data in `src/main/resources/hiragana_strokes.txt` (katakana has none yet).
+- `shared/` (package `hu.sigee.moji`): Android library with everything the apps share. Jetpack Compose + Material 3 UI,
+  Room persistence, ViewModels, manual DI (`AppContainer` in `MojiApplication.kt`), navigation-compose with string
+  routes (`MojiActivity.kt`), all translations.
+- `hiralearn/` (`hu.sigee.hiralearn`), `katalearn/` (`hu.sigee.katalearn`): the apps. Each only subclasses
+  `MojiApplication` with its `AppFlavor` (script, word meanings, backup format, notification icon, version), and has its
+  launcher icon, `app_name`, the texts that name it or its script, and its word meanings (`res/values*/words.xml`,
+  `WordMeanings.kt`). It also declares empty subclasses of the shared classes the system knows by name, under names
+  that **never change** once published: `<app package>.MainActivity` (`MojiActivity`; launchers and home-screen
+  shortcuts point at it) and `<app package>.reminder.ReminderWorker` (`MojiReminderWorker`; WorkManager stores
+  scheduled jobs by class name). `FlavorTest` pins both. Anything new of that kind (a receiver, a service, another
+  worker) follows the same pattern. Common build setup for the apps (SDK levels, signing, versions, R8) is in the root
+  `build.gradle.kts`.
 - `tools/kvg2txt.py`: regenerates the stroke data from KanjiVG SVGs.
 
 ## Commands
@@ -21,17 +34,18 @@ Requires JDK 17+ and the Android SDK (`ANDROID_HOME` or `local.properties` with 
 ```
 ./gradlew :core:test            # fast JVM tests for all learning logic; run after any core change
 ./gradlew :core:pitest          # mutation testing of core (~1 min); report in core/build/reports/pitest/
-./gradlew :app:testDebugUnitTest # JVM tests of app-side logic (app/src/test): ViewModels and repositories run on
+./gradlew :shared:testDebugUnitTest # JVM tests of app-side logic (shared/src/test): ViewModels and repositories run on
                                 # Robolectric with an in-memory database and virtual time (`testing/TestApp.kt`;
-                                # call `awaitSaves()` before reading what a ViewModel saved)
-./gradlew :app:connectedDebugAndroidTest # Compose UI tests on a device/emulator (app/src/androidTest); uninstalls
-                                # the app afterwards, so to keep progress on the device use :app:installDebug
-                                # :app:installDebugAndroidTest and `adb shell am instrument -w
+                                # call `awaitSaves()` before reading what a ViewModel saved; they run as HiraLearn)
+./gradlew :hiralearn:testDebugUnitTest :katalearn:testDebugUnitTest # each app's own pieces (FlavorTest)
+./gradlew :hiralearn:connectedDebugAndroidTest # Compose UI tests on a device/emulator (hiralearn/src/androidTest);
+                                # uninstalls the app afterwards, so to keep progress on the device use :hiralearn:installDebug
+                                # :hiralearn:installDebugAndroidTest and `adb shell am instrument -w
                                 # hu.sigee.hiralearn.test/androidx.test.runner.AndroidJUnitRunner`
-./gradlew :app:assembleDebug    # build the app (APK in app/build/outputs/apk/debug/)
-./gradlew :app:installDebug     # install on a connected device/emulator
-./gradlew :app:assembleRelease  # R8-minified build; run when touching dependencies or resources
-./gradlew :app:bundleRelease    # signed .aab for Google Play (app/build/outputs/bundle/release/)
+./gradlew :hiralearn:assembleDebug    # build an app (APK in hiralearn/build/outputs/apk/debug/); :katalearn:… likewise
+./gradlew :hiralearn:installDebug     # install on a connected device/emulator
+./gradlew :hiralearn:assembleRelease  # R8-minified build; run (for both apps) when touching dependencies or resources
+./gradlew :hiralearn:bundleRelease    # signed .aab for Google Play (hiralearn/build/outputs/bundle/release/)
 ```
 
 Release signing uses the Play *upload key*. Put a `keystore.properties` in the project root (gitignored, as are
@@ -41,10 +55,11 @@ either, release builds come out unsigned. Don't set `versionCode` or `versionNam
 them from its run number and the tag. A release is a `v1.2.3` tag on `master` (see README → Releasing); local builds
 are `0.0.0-dev`.
 
-Backup (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`) includes only `hiralearn.db` (with WAL files) and the
+Backup (`shared/src/main/res/xml/data_extraction_rules.xml`, `backup_rules.xml`) includes only `hiralearn.db` (with WAL files) and the
 `settings` prefs. A new database file or prefs file that holds user data must be added to both.
 
-Always run `:core:test`, `:app:testDebugUnitTest` and `:app:assembleDebug` before calling a change done.
+Always run `:core:test`, `:shared:testDebugUnitTest`, `:hiralearn:testDebugUnitTest`, `:katalearn:testDebugUnitTest`,
+`:hiralearn:assembleDebug` and `:katalearn:assembleDebug` before calling a change done.
 After changing learning logic in `core`, also run `:core:pitest`: it fails below a 90% mutation kill rate. If a new
 mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) rather than lowering the threshold.
 
@@ -52,13 +67,20 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
 
 - **Learning logic belongs in `core`**, with unit tests in `core/src/test`. The app only displays state and persists
   `SessionUpdate`s. Don't put scheduling or grading decisions in ViewModels or composables.
+- **Nothing in `core` or `shared` assumes a script.** Learning logic takes the `KanaScript` it works on; shared code gets
+  it from `AppContainer.script` / `AppFlavor`. Never reference `Hiragana` or `Katakana` there (only tests and the app
+  modules may), and keep script-specific data (catalogue, look-alikes, words) in the script object.
 - **Kana ids are permanent** (`ka`, `shi`, `di`, `du`, …). They are database keys and future sync keys. Add new
-  kana with new ids; never rename or reuse existing ones.
-- **Word ids are permanent** too (`Words.kt`). A new word needs only catalogue kana (no っ or ー), a `word_<id>` string in
-  every language, and an entry in `wordMeanings` (`ui/Strings.kt`).
+  kana with new ids; never rename or reuse existing ones. The same sound has the same id in every script (か and カ are
+  both `ka`); the apps keep separate databases, and backup files name their app (`AppFlavor.backupFormat`), so they
+  never mix.
+- **Word ids are permanent** too, and unique across apps (the `wordSpecs` of `Hiragana.kt` / `Katakana.kt`). Hiragana
+  words are native words, katakana words are loanwords, as in real Japanese: never the same word in both scripts. A new
+  word needs only catalogue kana (no っ or ー yet), a `word_<id>` string in every language in its app's
+  `res/values*/words.xml`, and an entry in that app's `WordMeanings.kt` (`FlavorTest` checks both).
 - **The learner's own words** live in Room (`custom_words`, ids `my-<uuid>`, soft-deleted), and their meanings (also
   overrides of bundled meanings) in `word_meanings`, one row per word and language (empty text = cleared). Anything that
-  lists or asks words must use `WordRepository.all` / `allSnapshot()`, not `Words.all`, and show meanings via
+  lists or asks words must use `WordRepository.all` / `allSnapshot()`, not `script.words`, and show meanings via
   `wordMeaning` / `wordMeaningOf`, which fall back to another language's meaning with its code (`MeaningLanguages`).
 - **Core behaviour the user asked for (keep it):**
   - a new kana is introduced first, then tested;
@@ -72,18 +94,22 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
 - **Word cards** (`WordCards` in `WordQuiz.kt`, table `word_cards`) live in a map of their own, never mixed with kana
   cards; their `CardId.kanaId` holds the word id.
 - **Database changes**: bump the `@Database` version, add a Room migration (never destructive fallback, since user
-  progress must survive), commit the exported schema in `app/schemas/`, and add a test from every older version to
-  the new one in `MigrationTest.kt` (Robolectric, runs in `:app:testDebugUnitTest`) that fills real rows and reads
+  progress must survive), commit the exported schema in `shared/schemas/`, and add a test from every older version to
+  the new one in `MigrationTest.kt` (Robolectric, runs in `:shared:testDebugUnitTest`) that fills real rows and reads
   them back.
 - **Sync readiness**: `review_events` is append-only with UUID ids and `syncedAt`, and `cards.updatedAt` is set on
   every change. Keep it that way.
 - Multiple-choice options must never share a reading with the answer (`Kana.soundsLike`).
-- **Translations**: every user-visible string lives in `app/src/main/res/values/strings.xml` (English, default) and
-  must also be added to `values-hu` (Hungarian) and `values-de` (German). Use `stringResource` /
+- **Translations**: every user-visible string lives in `shared/src/main/res/values/strings.xml` (English, default) and
+  must also be added to `values-hu` (Hungarian) and `values-de` (German). Shared texts are neutral ("kana", "this app");
+  a text that names the app or its script (`app_name`, `all_inked`, `group_titles`, `word_check_unsupported`, …) is
+  overridden, in every language, by each app's `res/values*/strings.xml`, which hold nothing else. Use `stringResource` /
   `pluralStringResource`; never hardcode text in Compose. Lesson and group names are translated by index via
-  `R.array.lesson_titles` / `R.array.group_titles` (`ui/Strings.kt`), so keep those arrays in `Hiragana.lessons` order.
+  `R.array.lesson_titles` / `R.array.group_titles` (`ui/Strings.kt`), so keep those arrays in lesson order (the same
+  for every script).
   German durations follow "in", so plural forms use the dative ("Tagen").
-- The bundled fonts are subsets: if a translation needs a new character, re-subset (see `tools/`). Noto Serif JP lacks
+- The bundled fonts are subsets: if a translation needs a new character, re-subset (see `tools/`). Klee One has no
+  katakana yet (KataLearn falls back to the system font until it is re-subset). Noto Serif JP lacks
   ő/ű, which `tools/add_glyphs.py` builds from its own o/u and acute accent (run it on both weights after subsetting).
 - Stroke data is KanjiVG, CC BY-SA 3.0. Keep the attribution (file header, README, Settings → About → Licences).
 - Everything bundled must be credited in the Licences screen (`ui/settings/LicensesScreen.kt`, texts in `res/raw`):
@@ -92,7 +118,7 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
 
 ## Design: "Ink & Seal"
 
-The app looks like a calligraphy desk. Keep new UI in this style; the building blocks are in `app/.../ui/ink/`
+The app looks like a calligraphy desk. Keep new UI in this style; the building blocks are in `shared/.../ui/ink/`
 (`Ink.kt`, `Brush.kt`) and the palette in `ui/theme/Theme.kt` (`LocalInkColors`, `LocalFeedbackColors`).
 
 - **Paper**: every screen draws `Modifier.washiPaper()` and uses transparent Scaffold/TopAppBar containers. The theme

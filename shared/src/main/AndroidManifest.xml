@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every app shares; each app's manifest adds its <application> (class, name, icon) and its launcher activity. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Daily review reminder; asked for only when the user turns the reminder on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Lets the app find the text-to-speech engine that says kana aloud (package visibility, Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>

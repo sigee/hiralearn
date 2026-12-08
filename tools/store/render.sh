@@ -16,7 +16,7 @@ render tools/store/icon.svg "$out/icon.png" 512 512
 # Feature graphic per language: fonts inlined as base64, tagline per locale.
 feature() { # locale, tagline
     page="$(mktemp -d)/feature.html"
-    b64() { base64 -w0 "app/src/main/res/font/$1"; }
+    b64() { base64 -w0 "shared/src/main/res/font/$1"; }
     sed -e "s|__LANG__|${1%%-*}|" -e "s|__TAGLINE__|$2|" -e "s|__KLEE__|$(b64 klee_one_regular.ttf)|" \
         -e "s|__SERIF__|$(b64 noto_serif_jp_regular.ttf)|" -e "s|__SERIF_SB__|$(b64 noto_serif_jp_semibold.ttf)|" \
         tools/store/feature.html > "$page"

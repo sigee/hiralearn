@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Meanings of the bundled words (loanwords, core Katakana.kt), by word id; listed in WordMeanings.kt. -->
+    <string name="word_aisu">fagylalt</string>
+    <string name="word_kokoa">kakaó</string>
+    <string name="word_tesuto">dolgozat</string>
+    <string name="word_nekutai">nyakkendő</string>
+    <string name="word_tomato">paradicsom</string>
+    <string name="word_hoteru">szálloda</string>
+    <string name="word_kamera">fényképezőgép</string>
+    <string name="word_meron">dinnye</string>
+    <string name="word_rajio">rádió</string>
+    <string name="word_terebi">tévé</string>
+    <string name="word_banana">banán</string>
+    <string name="word_pan">kenyér</string>
+    <string name="word_pen">toll</string>
+    <string name="word_piano">zongora</string>
+    <string name="word_shatsu">ing</string>
+    <string name="word_jamu">lekvár</string>
+</resources>

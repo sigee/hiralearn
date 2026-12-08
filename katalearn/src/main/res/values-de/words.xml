@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Meanings of the bundled words (loanwords, core Katakana.kt), by word id; listed in WordMeanings.kt. -->
+    <string name="word_aisu">Eis</string>
+    <string name="word_kokoa">Kakao</string>
+    <string name="word_tesuto">Test</string>
+    <string name="word_nekutai">Krawatte</string>
+    <string name="word_tomato">Tomate</string>
+    <string name="word_hoteru">Hotel</string>
+    <string name="word_kamera">Kamera</string>
+    <string name="word_meron">Melone</string>
+    <string name="word_rajio">Radio</string>
+    <string name="word_terebi">Fernseher</string>
+    <string name="word_banana">Banane</string>
+    <string name="word_pan">Brot</string>
+    <string name="word_pen">Stift</string>
+    <string name="word_piano">Klavier</string>
+    <string name="word_shatsu">Hemd</string>
+    <string name="word_jamu">Marmelade</string>
+</resources>

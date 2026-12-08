@@ -1,0 +1,28 @@
+<!-- KataLearn logo in the Ink & Seal style: ア being traced on manuscript paper. Stroke 1 is inked; stroke 2 is part
+     ink, part faint outline still to trace (progress = ink, as in the app). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:pathData="M58,50 C60,66 56,84 38,100"
+        android:strokeWidth="9"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.35"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M34,38 C52,37 72,36 92,33 C88,46 80,56 68,62"
+        android:strokeWidth="9"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M58,50 C60,66 56,84 38,100"
+        android:strokeWidth="9"
+        android:strokeColor="#FFFFFF"
+        android:trimPathEnd="0.55"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

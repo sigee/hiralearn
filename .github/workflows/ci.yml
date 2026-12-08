@@ -70,7 +70,10 @@ jobs:
 
       # The release build is unsigned here (no keystore); it still runs R8, which catches missing keep rules.
       - name: Unit tests, lint, debug and release builds
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+        run: |
+          ./gradlew :shared:testDebugUnitTest :hiralearn:testDebugUnitTest :katalearn:testDebugUnitTest \
+            :shared:lintDebug :hiralearn:lintDebug :katalearn:lintDebug \
+            :hiralearn:assembleDebug :katalearn:assembleDebug :hiralearn:assembleRelease :katalearn:assembleRelease
 
       - name: Upload test and lint reports
         if: ${{ !cancelled() }}
@@ -78,14 +81,16 @@ jobs:
         with:
           name: app-reports
           path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/reports/lint-results-debug.html
+            */build/reports/tests/testDebugUnitTest/
+            */build/reports/lint-results-debug.html
           retention-days: 14
 
-      - name: Upload debug APK
+      - name: Upload debug APKs
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v7
         with:
-          name: hiralearn-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          name: debug-apks-${{ github.sha }}
+          path: |
+            hiralearn/build/outputs/apk/debug/*.apk
+            katalearn/build/outputs/apk/debug/*.apk
           retention-days: 30
