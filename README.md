@@ -118,35 +118,41 @@ Requirements: JDK 17+ and the Android SDK (compile SDK 37). The easiest way is t
 
 ## Releasing
 
-CI (`.github/workflows/ci.yml`) checks every pull request and every commit on `master`. A HiraLearn release is a version
-tag:
+CI (`.github/workflows/ci.yml`) checks every pull request and every commit on `master`. A release is a version tag, and
+it releases both apps with the same version: they are one app built for two scripts, so a shared fix always reaches
+both.
 
 1. Tag a commit on `master` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The tag is the version;
    nothing in the code needs bumping.
 2. `.github/workflows/release.yml` checks that the tag is on `master` and looks like `v1.2.3`, sets `versionName` from
-   the tag (`0.2.0`) and `versionCode` to the workflow's run number, builds and signs the bundle, and creates a GitHub
-   Release with the `.aab`, the R8 mapping and release notes.
-3. Download the `.aab` from the GitHub Release and upload it in Play Console.
+   the tag (`0.2.0`) and `versionCode` to the workflow's run number (the same for both apps), runs the tests, builds
+   and signs both bundles, and creates one GitHub Release with the two `.aab` files, their R8 mappings and the release
+   notes.
+3. Download the `.aab` files from the GitHub Release and upload each in its app's Play Console listing. An app nothing
+   changed for (a fix only in the other script's data, say) need not be uploaded; skipping a version is fine in Play.
 
 The release notes come from the commit messages since the previous tag, which follow
 [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:`, `refactor:`, `docs:`, and
 `build:`, `chore:`, `ci:`, `style:`, `test:` for changes that stay out of the notes; `!` marks a breaking change).
-[git-cliff](https://git-cliff.org) groups them as set in `cliff.toml`. To preview the next release's notes, run
+[git-cliff](https://git-cliff.org) groups them as set in `cliff.toml`. The notes cover both apps, so scope a change
+that concerns only one (`fix(katakana): ...`). To preview the next release's notes, run
 `git cliff --unreleased --strip all`. With squash merges, the PR title becomes the commit message, so give PRs
-conventional titles. The Play Console "What's new" text is separate: write it by hand for users, in every language.
+conventional titles. The Play Console "What's new" text is separate: write it by hand for users, in every language,
+for each app.
 
 One-time GitHub setup:
 
 - **Environment** (Settings → Environments → New environment): name it `release`. Under *Deployment branches and
-  tags*, choose *Selected branches and tags* and add the tag pattern `v*`. Add these environment secrets:
+  tags*, choose *Selected branches and tags* and add the tag pattern `v*`. Add these environment secrets (both apps
+  are signed with the same upload key; the names date from before KataLearn):
   - `HIRALEARN_KEYSTORE_BASE64`: the upload keystore as one base64 line. In PowerShell:
     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.jks")) | Set-Clipboard`
   - `HIRALEARN_STORE_PASSWORD`, `HIRALEARN_KEY_ALIAS`, `HIRALEARN_KEY_PASSWORD`: as in `keystore.properties`.
 - **Tag ruleset** (Settings → Rules → Rulesets → New tag ruleset): target `v*`, enable *Restrict updates* and *Restrict
   deletions*, so a released tag can never be moved to other code.
 - If the release workflow is ever deleted and recreated, its run number starts again at 1. Then set the repository
-  variable `VERSION_CODE_OFFSET` (Settings → Secrets and variables → Actions → Variables) to the last versionCode in
-  Play.
+  variable `VERSION_CODE_OFFSET` (Settings → Secrets and variables → Actions → Variables) to the highest versionCode
+  either app has in Play.
 
 ## Languages
 

@@ -27,11 +27,11 @@ fun signingValue(key: String, env: String): String? = keystoreProps.getProperty(
 
 val uploadStoreFile = signingValue("storeFile", "HIRALEARN_STORE_FILE")
 
-// Play never accepts a versionCode twice. The release workflow sets it from its run number (-Phiralearn.versionCode),
+// Play never accepts a versionCode twice. The release workflow sets it from its run number (-Pmoji.versionCode),
 // so local builds stay at 1 and nobody bumps it by hand. Likewise the name comes from the release tag
-// (v0.2.0 -> 0.2.0, -Phiralearn.versionName), so the tag is the only place a version is written.
-val releaseVersionCode = providers.gradleProperty("hiralearn.versionCode").orNull?.toInt() ?: 1
-val releaseVersionName = providers.gradleProperty("hiralearn.versionName").orNull ?: "0.0.0-dev"
+// (v0.2.0 -> 0.2.0, -Pmoji.versionName), so the tag is the only place a version is written.
+val releaseVersionCode = providers.gradleProperty("moji.versionCode").orNull?.toInt() ?: 1
+val releaseVersionName = providers.gradleProperty("moji.versionName").orNull ?: "0.0.0-dev"
 
 // The setup every app module shares (hiralearn, katalearn); an app's own build file sets only its ids.
 subprojects {
