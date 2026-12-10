@@ -1,4 +1,4 @@
-HiraLearn bringt dir alle 104 Hiragana bei: lesen, schreiben und hören. Die App sieht aus wie ein Kalligrafie-Schreibtisch: Jedes gelernte Kana wird vom zarten Umriss zur Bleistiftskizze, dann zu Tusche, bis es sein Siegel bekommt.
+KataLearn bringt dir alle 104 Katakana bei: lesen, schreiben und hören. Die App sieht aus wie ein Kalligrafie-Schreibtisch: Jedes gelernte Kana wird vom zarten Umriss zur Bleistiftskizze, dann zu Tusche, bis es sein Siegel bekommt.
 
 <b>Immer nur ein paar auf einmal</b>
 Jede Lektion stellt bis zu fünf neue Kana vor. Du siehst jedes groß, hörst seinen Klang und siehst die Strichfolge. Danach übst du es sofort: Lesung wählen, nach Gehör erkennen, nachzeichnen, eintippen und schließlich aus dem Gedächtnis schreiben.
@@ -10,20 +10,23 @@ Jedes Kana hat eigene Karten fürs Lesen, Schreiben und Hören. Eine richtige An
 Deine Handschrift wird Strich für Strich mit der Muster-Strichfolge verglichen: Form, Strichzahl, Reihenfolge und Richtung. Schreibst du ein anderes Kana, merkt die App auch das.
 
 <b>Sie weiß, was du verwechselst</b>
-Die Antwortmöglichkeiten stammen aus Kana, die sich ähneln (あ/お/め/ぬ, さ/ち/き, ね/れ/わ…). Verwechselst du zwei, kommen beide bald wieder. „Deine Verwechslungen“ zeigt die Paare, die du am häufigsten vertauschst, und eine kurze Übung stellt sie nebeneinander.
+Katakana steckt voller ähnlicher Zeichen: シ/ツ, ソ/ン, ク/ケ/タ, ウ/ワ/フ… Die Antwortmöglichkeiten stammen aus ihnen. Verwechselst du zwei, kommen beide bald wieder. „Deine Verwechslungen“ zeigt die Paare, die du am häufigsten vertauschst, und eine kurze Übung stellt sie nebeneinander.
 
-<b>Echte Wörter lesen</b>
-Sobald du ihre Kana kennst, kannst du rund 170 japanische Alltagswörter lesen.
+<b>Echte Lehnwörter lesen</b>
+Mit Katakana schreibt das Japanische Wörter aus anderen Sprachen. Sobald du ihre Kana kennst, kannst du rund 150 alltägliche Lehnwörter lesen, von コーヒー (Kaffee) bis ベッド (Bett), und lernst dabei das kleine ッ und den Längenstrich ー.
 
 <b>Außerdem</b>
-• Alle Hiragana: Grundzeichen, Dakuten, Handakuten und Kombinationen (きゃ, しゅ, ちょ…)
+• Alle Katakana: Grundzeichen, Dakuten, Handakuten und Kombinationen (キャ, シュ, チョ…)
 • Eine Kana-Tabelle mit deinem Fortschritt
+• Eigene Wörter hinzufügen
 • Eine optionale tägliche Erinnerung, wenn Wiederholungen anstehen
 • Wähle selbst, welche Fragetypen du möchtest
 • Heller und dunkler Modus
 • Deutsch, Englisch und Ungarisch
 
 <b>Privat und offline</b>
-Kein Konto, keine Werbung, kein Tracking. HiraLearn funktioniert ohne Internet, und dein Fortschritt bleibt auf deinem Handy. Die Klänge kommen von der japanischen Sprachausgabe deines Handys.
+Kein Konto, keine Werbung, kein Tracking. KataLearn funktioniert ohne Internet, und dein Fortschritt bleibt auf deinem Handy. Die Klänge kommen von der japanischen Sprachausgabe deines Handys.
+
+Lernst du auch Hiragana? HiraLearn ist dieselbe App für Hiragana, mit japanischen Wörtern.
 
 Strichfolgen-Daten: KanjiVG von Ulrich Apel (CC BY-SA 3.0).
