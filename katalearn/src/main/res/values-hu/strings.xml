@@ -8,7 +8,7 @@
     <string name="reminder_blocked">A KataLearn értesítései ki vannak kapcsolva, így nem jelenhet meg emlékeztető.</string>
     <string name="word_input">Szó (katakana vagy rōmaji)</string>
     <string name="word_check_empty">Írd be a szót katakanával, vagy rōmajival, és átírjuk.</string>
-    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított katakana (kis tsu, hosszú magánhangzó jele és hiragana nélkül).</string>
+    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított katakana, mássalhangzó előtt kis ッ és magánhangzó után ー (kis magánhangzók, például ィ, és hiragana nélkül).</string>
     <string-array name="group_titles">
         <item>Alap katakana</item>
         <item>Dakuten és handakuten</item>

@@ -141,7 +141,7 @@ class WordSkillsTest {
             update.cards,
         )
         assertEquals(
-            listOf(ReviewEvent("e0", ne.id, Skill.WRITING, QuestionType.WRITING_DRAWING, false, re.id, SessionMode.WORDS, 1_000, "okane")),
+            listOf(ReviewEvent("e0", ne.id, Skill.WRITING, QuestionType.WRITING_DRAWING, false, re.id, SessionMode.WORDS, 1_000, q.word.id)),
             update.events,
         )
         // The word comes back 4th; words with ね and with れ come back 6th and 8th, to be written again.

@@ -9,7 +9,7 @@
     <string name="reminder_blocked">Notifications are turned off for KataLearn, so no reminder can be shown.</string>
     <string name="word_input">Word (katakana or rōmaji)</string>
     <string name="word_check_empty">Type the word in katakana, or in rōmaji to have it converted.</string>
-    <string name="word_check_unsupported">“%1$s” can\'t be used: only the katakana the lessons teach (no small tsu, no long-vowel mark, no hiragana).</string>
+    <string name="word_check_unsupported">“%1$s” can\'t be used: only the katakana the lessons teach, a small ッ before a consonant and ー after a vowel (no small vowels like ィ, no hiragana).</string>
     <string-array name="group_titles">
         <item>Basic katakana</item>
         <item>Dakuten &amp; handakuten</item>

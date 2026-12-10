@@ -5,7 +5,7 @@ It works fully offline. The data model is built so that optional online sync can
 
 The repository also holds its sister app, **KataLearn** (katakana, with loanwords), which is the same app on another
 script: both are built from the shared modules, so they look and work the same and a fix reaches both. KataLearn is
-not released yet (it still lacks katakana stroke data, so it asks writing as multiple choice).
+ready but not released yet.
 
 ## How learning works
 
@@ -81,7 +81,8 @@ core/       Pure Kotlin/JVM, no Android: scheduler, session engine, handwriting 
 shared/     Android library: Compose UI, Room database, ViewModels, backup, reminders, translations.
 hiralearn/  The HiraLearn app (hu.sigee.hiralearn): picks Hiragana, its name, icon, texts and word meanings.
 katalearn/  The KataLearn app (hu.sigee.katalearn): the same for Katakana.
-tools/      kvg2txt.py: converts KanjiVG SVGs into core/src/main/resources/hiragana_strokes.txt
+tools/      kvg2txt.py: KanjiVG SVGs -> core/src/main/resources/<script>_strokes.txt; subset_fonts.py and
+            add_glyphs.py: the bundled fonts; store/: Play graphics and screenshots -> fastlane/<app>/
 ```
 
 Keeping all learning logic in `core` means it is tested on the JVM, and can be reused by a sync server later. Nothing in
@@ -162,5 +163,5 @@ also be chosen in Settings or in the system's per-app language settings.
 ## Credits
 
 Stroke data: [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel, CC BY-SA 3.0. The derived file
-`core/src/main/resources/hiragana_strokes.txt` is under the same licence.
+`core/src/main/resources/hiragana_strokes.txt` and `katakana_strokes.txt` are under the same licence.
 Fonts: Klee One (Fontworks), Noto Serif JP and Noto Serif (Google), SIL Open Font License 1.1 (see `licenses/`).

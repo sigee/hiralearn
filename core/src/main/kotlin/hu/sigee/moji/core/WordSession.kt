@@ -225,7 +225,7 @@ class WordSession private constructor(
             wordStates: Map<CardId, CardState> = emptyMap(),
             now: Long = 0,
         ): List<Word> {
-            fun readingCards(w: Word) = w.kana.mapNotNull { states[CardId(it.id, Skill.READING)] }
+            fun readingCards(w: Word) = w.cardKana.mapNotNull { states[CardId(it.id, Skill.READING)] }
             // A word without a card counts as level 0, a due card one level lower than it is.
             fun wordLevel(w: Word): Int =
                 wordStates[WordCards.id(w, Skill.READING)]?.let { if (it.isDue(now)) it.level - 1 else it.level } ?: 0

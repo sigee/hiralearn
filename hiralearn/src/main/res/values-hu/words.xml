@@ -169,4 +169,20 @@
     <string name="word_jisho">szótár</string>
     <string name="word_sanbyaku">háromszáz</string>
     <string name="word_pyonpyon">szökdécselve</string>
+    <string name="word_kitte">bélyeg</string>
+    <string name="word_kitto">biztosan</string>
+    <string name="word_nikki">napló</string>
+    <string name="word_mittsu">három (darab)</string>
+    <string name="word_motto">még</string>
+    <string name="word_yottsu">négy (darab)</string>
+    <string name="word_sekken">szappan</string>
+    <string name="word_kekkon">házasság</string>
+    <string name="word_gakkou">iskola</string>
+    <string name="word_zasshi">magazin</string>
+    <string name="word_kippu">jegy</string>
+    <string name="word_happa">levél</string>
+    <string name="word_shippo">farok</string>
+    <string name="word_ippai">tele</string>
+    <string name="word_issho">együtt</string>
+    <string name="word_chotto">egy kicsit</string>
 </resources>

@@ -187,6 +187,8 @@
     <string name="nothing_words">Fejezd be az első leckét, utána lesznek olvasható szavak.</string>
     <string name="new_words">Új olvasható szavak</string>
     <string name="new_word">Új szó</string>
+    <string name="mark_sokuon">%1$s (kis %2$s): megkettőzi az utána jövő mássalhangzót.</string>
+    <string name="mark_choon">%1$s: megnyújtja az előtte álló magánhangzót. Gépeléskor írd kétszer a magánhangzót, vagy tegyél kötőjelet.</string>
     <string name="missed_words">Ezeket a szavakat gyakorold még</string>
     <string name="read_them_now">Olvasd el őket</string>
     <string name="glossary">Szószedet</string>
@@ -272,7 +274,7 @@
     <string name="glossary_add_hint">Saját szavakat a + gombbal adhatsz hozzá. A ceruzával egy szó jelentését módosíthatod.</string>
     <string name="word_input">Szó (kana vagy rōmaji)</string>
     <string name="word_check_empty">Írd be a szót kanával, vagy rōmajival, és átírjuk.</string>
-    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított kana (kis tsu és hosszú magánhangzó jele nélkül).</string>
+    <string name="word_check_unsupported">„%1$s” nem használható: csak a leckékben tanított kana, és kis tsu vagy hosszú magánhangzó jele csak ott, ahol kiolvasható.</string>
     <string name="word_check_too_long">Egy szó legfeljebb %1$d kanából állhat.</string>
     <string name="word_check_duplicate">%1$s már szerepel a szószedetben.</string>
     <string name="meanings_title">Jelentés</string>

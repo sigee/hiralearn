@@ -9,7 +9,7 @@
     <string name="reminder_blocked">Notifications are turned off for HiraLearn, so no reminder can be shown.</string>
     <string name="word_input">Word (hiragana or rōmaji)</string>
     <string name="word_check_empty">Type the word in hiragana, or in rōmaji to have it converted.</string>
-    <string name="word_check_unsupported">“%1$s” can\'t be used: only the hiragana the lessons teach (no small tsu, no long-vowel mark, no katakana).</string>
+    <string name="word_check_unsupported">“%1$s” can\'t be used: only the hiragana the lessons teach and a small っ before a consonant (no long-vowel mark, no katakana).</string>
     <string-array name="group_titles">
         <item>Basic hiragana</item>
         <item>Dakuten &amp; handakuten</item>

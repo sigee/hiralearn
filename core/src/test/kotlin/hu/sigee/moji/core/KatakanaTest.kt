@@ -4,6 +4,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -66,14 +67,29 @@ class KatakanaTest {
         assertEquals("ホンヤ", Katakana.fromRomaji("hon'ya"))
         assertEquals("パン", Katakana.fromRomaji("pan"))
         assertEquals("ジャム", Katakana.fromRomaji("jamu"))
-        assertNull(Katakana.fromRomaji("kitte"), "no small ッ yet")
+        assertEquals("キッテ", Katakana.fromRomaji("kitte"))
+        // A long vowel is ー however it is typed; a vowel after another one stays (アイ, not アー).
+        assertEquals("コーヒー", Katakana.fromRomaji("koohii"))
+        assertEquals("コーヒー", Katakana.fromRomaji("kōhī"))
+        assertEquals("コーヒー", Katakana.fromRomaji("ko-hi-"))
+        assertEquals("ケーキ", Katakana.fromRomaji("keeki"))
+        assertEquals("アイス", Katakana.fromRomaji("aisu"))
+        // After ン or at the start there is no vowel to lengthen.
+        assertEquals("ンオ", Katakana.fromRomaji("n'o"))
+        assertNull(Katakana.fromRomaji("-a"))
     }
 
     @Test
     fun checkWordAcceptsOnlyThisScript() {
         val ok = Katakana.checkWord("terebi", Katakana.words)
         assertTrue(ok is WordCheck.Duplicate, "テレビ is bundled")
-        assertEquals(WordCheck.Ok("ピザ", listOf(k("ピ"), k("ザ"))), Katakana.checkWord("ピザ", Katakana.words))
+        assertEquals(WordCheck.Ok("ピザ", listOf(k("ピ"), k("ザ"))), Katakana.checkWord("ピザ", emptyList()))
+        val coffee = assertIs<WordCheck.Ok>(Katakana.checkWord("kōhī", emptyList()))
+        assertEquals(listOf("ko", KanaScript.CHOON, "hi", KanaScript.CHOON), coffee.kana.map { it.id })
+        assertEquals(WordCheck.Unsupported("ー"), Katakana.checkWord("ンー", emptyList()))
+        assertEquals(WordCheck.Unsupported("ー"), Katakana.checkWord("ーア", emptyList()))
+        assertEquals(WordCheck.Unsupported("ッ"), Katakana.checkWord("アッー", emptyList()))
+        assertEquals(WordCheck.Unsupported("ー"), Katakana.checkWord("アーー", emptyList()))
         assertEquals(WordCheck.Unsupported("ぴ"), Katakana.checkWord("ぴざ", Katakana.words))
         assertEquals(WordCheck.Unsupported("ピ"), Hiragana.checkWord("ピザ", Hiragana.words))
     }
@@ -89,21 +105,35 @@ class KatakanaTest {
     }
 
     @Test
-    fun withoutStrokeDataNothingIsDrawn() {
-        assertFalse(Katakana.strokes.canDraw(k("ア")))
-        assertTrue(Hiragana.strokes.canDraw(Hiragana.byChar("あ")!!))
+    fun everyKatakanaAndMarkCanBeDrawnAndPassesAsItself() {
+        val drawable = Katakana.all.filter { it.group != KanaGroup.YOON } + Katakana.marks
+        val grader = HandwritingGrader(Katakana.strokes)
+        drawable.forEach { kana ->
+            assertTrue(Katakana.strokes.canDraw(kana), kana.char)
+            assertTrue(grader.grade(Katakana.strokes.strokesFor(kana)!!, kana, Katakana.all).correct, kana.char)
+        }
         val session = StudySession.learn(emptyMap(), Katakana, batchSize = 5, random = Random(0))!!
         val steps = Fixtures.runSession(session)
         assertEquals(Katakana.lessons.first().kana, steps.mapNotNull { (it.task as? Task.Introduce)?.kana })
-        assertTrue(steps.mapNotNull { it.task as? Task.Question }.none { it.type == QuestionType.WRITING_DRAWING })
         assertTrue(steps.mapNotNull { it.task as? Task.Question }.all { q -> q.options.all { it in Katakana.all } })
+    }
+
+    @Test
+    fun theClassicLookAlikesAreToldApart() {
+        val grader = HandwritingGrader(Katakana.strokes)
+        listOf("シ" to "ツ", "ソ" to "ン", "ツ" to "シ", "ン" to "ソ").forEach { (drawn, asked) ->
+            val r = grader.grade(Katakana.strokes.strokesFor(k(drawn))!!, k(asked), Katakana.all)
+            assertFalse(r.correct, "$drawn drawn for $asked")
+        }
     }
 
     @Test
     fun learningFollowsTheKatakanaLessons() {
         val vowels = learned("ア", "イ", "ウ", "エ", "オ")
         assertEquals(Katakana.lessons[1].kana, StudySession.nextNewKana(Katakana, vowels))
-        assertEquals(listOf("aisu"), Words.unlockedBy(listOf(k("ス")), vowels + learned("サ", "シ", "ス", "セ", "ソ"), Katakana.words).map { it.id })
+        val sRow = vowels + learned("カ", "キ", "ク", "ケ", "コ", "サ", "シ", "ス", "セ", "ソ")
+        // Marks need no card: ソース is read once ソ and ス are known.
+        assertEquals(listOf("aisu", "sukii", "soosu", "uisukii"), Words.unlockedBy(listOf(k("ス")), sRow, Katakana.words).map { it.id })
     }
 
     @Test
