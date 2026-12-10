@@ -155,6 +155,10 @@ One-time GitHub setup:
   variable `VERSION_CODE_OFFSET` (Settings → Secrets and variables → Actions → Variables) to the highest versionCode
   either app has in Play.
 
+Privacy policy: `docs/privacy-policy.html` covers every app of the repository (English, Hungarian, German), so each
+app's Play Console listing (App content → Privacy policy) points at the same published page. A new app is added to it
+by name, and its effective date is bumped whenever it changes.
+
 ## Languages
 
 The app is in English (default), Hungarian and German. It follows the phone language; on Android 13+ the language can
