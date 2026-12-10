@@ -8,7 +8,7 @@
     <string name="reminder_blocked">Benachrichtigungen für KataLearn sind ausgeschaltet, daher kann keine Erinnerung erscheinen.</string>
     <string name="word_input">Wort (Katakana oder Rōmaji)</string>
     <string name="word_check_empty">Gib das Wort in Katakana ein, oder in Rōmaji, dann wird es umgewandelt.</string>
-    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Katakana aus den Lektionen (kein kleines Tsu, kein Längenstrich, keine Hiragana).</string>
+    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Katakana aus den Lektionen, ein kleines ッ vor einem Konsonanten und ー nach einem Vokal (keine kleinen Vokale wie ィ, keine Hiragana).</string>
     <string-array name="group_titles">
         <item>Grundlegende Katakana</item>
         <item>Dakuten &amp; Handakuten</item>

@@ -30,12 +30,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.sigee.moji.R
+import hu.sigee.moji.appContainer
 import hu.sigee.moji.core.Kana
 import hu.sigee.moji.core.Lesson
 import hu.sigee.moji.ui.home.HomeViewModel
@@ -99,10 +101,12 @@ fun KanaChartScreen(viewModel: HomeViewModel, onKana: (Kana) -> Unit, onBack: ()
 
 @Composable
 private fun Legend() {
+    // The same kana as always in HiraLearn (お), its katakana twin (オ) in KataLearn.
+    val sample = LocalContext.current.appContainer.script.byId("o")?.char.orEmpty()
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         listOf(null to R.string.stage_new, 1 to R.string.stage_learning, 4 to R.string.stage_familiar, 7 to R.string.stage_strong).forEach { (level, label) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                InkedKana("お", level, Modifier.size(44.dp), fontSize = 26.sp)
+                InkedKana(sample, level, Modifier.size(44.dp), fontSize = 26.sp)
                 Text(stringResource(label), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
             }
         }

@@ -102,7 +102,9 @@ class CatalogInvariantsTest {
         assertEquals("Vowels", Hiragana.lessons.first().title)
         assertEquals(listOf("あ", "い", "う", "え", "お"), Hiragana.lessons.first().kana.map { it.char })
         // Groups come in teaching order: all basic, then dakuten, then yōon.
-        assertEquals(KanaGroup.entries, Hiragana.lessons.map { it.group }.distinct())
+        // Every group but the marks has lessons; marks are in none.
+        assertEquals(KanaGroup.entries - KanaGroup.MARK, Hiragana.lessons.map { it.group }.distinct())
+        assertTrue(Hiragana.marks.all { it.isMark && it !in Hiragana.all })
     }
 
     @Test
@@ -147,6 +149,9 @@ class CatalogInvariantsTest {
 
     @Test
     fun groupTitlesAreSet() {
-        assertEquals(listOf("Basic hiragana", "Dakuten & handakuten", "Combinations (yōon)"), KanaGroup.entries.map { Hiragana.groupTitle(it) })
+        assertEquals(
+            listOf("Basic hiragana", "Dakuten & handakuten", "Combinations (yōon)", "Marks"),
+            KanaGroup.entries.map { Hiragana.groupTitle(it) },
+        )
     }
 }

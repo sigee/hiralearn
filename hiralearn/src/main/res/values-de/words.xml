@@ -169,4 +169,20 @@
     <string name="word_jisho">Wörterbuch</string>
     <string name="word_sanbyaku">dreihundert</string>
     <string name="word_pyonpyon">hüpfend</string>
+    <string name="word_kitte">Briefmarke</string>
+    <string name="word_kitto">bestimmt</string>
+    <string name="word_nikki">Tagebuch</string>
+    <string name="word_mittsu">drei (Stück)</string>
+    <string name="word_motto">mehr</string>
+    <string name="word_yottsu">vier (Stück)</string>
+    <string name="word_sekken">Seife</string>
+    <string name="word_kekkon">Heirat</string>
+    <string name="word_gakkou">Schule</string>
+    <string name="word_zasshi">Zeitschrift</string>
+    <string name="word_kippu">Fahrkarte</string>
+    <string name="word_happa">Blatt</string>
+    <string name="word_shippo">Schwanz</string>
+    <string name="word_ippai">voll</string>
+    <string name="word_issho">zusammen</string>
+    <string name="word_chotto">ein bisschen</string>
 </resources>

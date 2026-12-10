@@ -44,15 +44,66 @@ object Katakana : KanaScript(
         "バ" to "ハ", "ビ" to "ヒ", "ブ" to "フ", "ベ" to "ヘ", "ボ" to "ホ",
         "パ" to "ハ", "ピ" to "ヒ", "プ" to "フ", "ペ" to "ヘ", "ポ" to "ホ",
     ),
-    // No stroke data yet: until katakana_strokes.txt is generated from KanjiVG, writing is asked as multiple choice.
-    strokesResource = null,
+    sokuon = "ッ",
+    choon = "ー",
+    strokesResource = "/katakana_strokes.txt",
     /*
-     * Loanwords, ordered roughly by the lesson that unlocks them. Only catalogue kana for now (no small ッ, no ー), which
-     * leaves out most loanwords until the catalogue has them. Word ids are permanent.
+     * Loanwords in their usual spelling, ordered by the lesson that unlocks them. They use catalogue kana, the small ッ
+     * and the long-vowel mark ー, but no small vowels (ティ, ファ) or ヴ, which the lessons don't teach. Word ids are
+     * permanent.
      */
     wordSpecs = listOf(
-        "aisu:アイス", "kokoa:ココア", "tesuto:テスト", "nekutai:ネクタイ", "tomato:トマト", "hoteru:ホテル", "kamera:カメラ",
-        "meron:メロン", "rajio:ラジオ", "terebi:テレビ", "banana:バナナ", "pan:パン", "pen:ペン", "piano:ピアノ",
-        "shatsu:シャツ", "jamu:ジャム",
+        // K-row
+        "kokoa:ココア", "keeki:ケーキ", "kukkii:クッキー",
+        // S-row
+        "aisu:アイス", "sukii:スキー", "soosu:ソース", "sakkaa:サッカー", "uisukii:ウイスキー",
+        // T-row
+        "tesuto:テスト", "suutsu:スーツ", "sukaato:スカート", "seetaa:セーター", "shiitsu:シーツ", "takushii:タクシー", "toosuto:トースト",
+        "chiketto:チケット", "suitchi:スイッチ", "kooto:コート",
+        // N-row
+        "nekutai:ネクタイ", "tenisu:テニス", "nooto:ノート", "netto:ネット", "kanuu:カヌー",
+        // H-row
+        "koohii:コーヒー", "naifu:ナイフ", "haato:ハート", "hotchikisu:ホッチキス",
+        // M-row
+        "tomato:トマト", "anime:アニメ", "hamu:ハム", "masuku:マスク", "matchi:マッチ", "chiimu:チーム",
+        // Y-row
+        "yotto:ヨット", "taiya:タイヤ",
+        // R-row
+        "hoteru:ホテル", "kamera:カメラ", "koara:コアラ", "toire:トイレ", "amerika:アメリカ", "furuutsu:フルーツ", "miruku:ミルク",
+        "meeru:メール", "yuuro:ユーロ", "taoru:タオル", "roketto:ロケット", "ruuru:ルール", "kurisumasu:クリスマス", "karee:カレー",
+        "hiiroo:ヒーロー", "uuru:ウール", "herumetto:ヘルメット",
+        // W-row & N
+        "meron:メロン", "eakon:エアコン", "kitchin:キッチン", "tento:テント", "inku:インク", "tonneru:トンネル", "hankachi:ハンカチ",
+        "marason:マラソン", "mishin:ミシン", "raamen:ラーメン", "raion:ライオン", "resutoran:レストラン", "remon:レモン", "rimokon:リモコン",
+        "kaaten:カーテン", "airon:アイロン", "wain:ワイン",
+        // G-row
+        "yooguruto:ヨーグルト", "gamu:ガム", "gitaa:ギター", "geemu:ゲーム", "gorufu:ゴルフ", "gorira:ゴリラ",
+        // Z-row
+        "rajio:ラジオ", "yuuzaa:ユーザー", "orenji:オレンジ", "zero:ゼロ", "saizu:サイズ", "sooseeji:ソーセージ",
+        // D-row
+        "nuudoru:ヌードル", "dansu:ダンス", "doa:ドア", "doonatsu:ドーナツ", "sarada:サラダ", "heddohon:ヘッドホン", "hottodoggu:ホットドッグ",
+        "kaado:カード", "sandoitchi:サンドイッチ", "deeta:データ",
+        // B-row
+        "terebi:テレビ", "banana:バナナ", "robotto:ロボット", "arubaito:アルバイト", "konbini:コンビニ", "zubon:ズボン", "beddo:ベッド",
+        "basu:バス", "bataa:バター", "baggu:バッグ", "baiku:バイク", "biru:ビル", "biiru:ビール", "teeburu:テーブル", "benchi:ベンチ",
+        "booru:ボール", "botan:ボタン", "erebeetaa:エレベーター", "hanbaagaa:ハンバーガー", "buutsu:ブーツ",
+        // P-row
+        "pan:パン", "pen:ペン", "piano:ピアノ", "koppu:コップ", "yooroppa:ヨーロッパ", "pasokon:パソコン", "pengin:ペンギン", "depaato:デパート",
+        "panda:パンダ", "toranpu:トランプ", "puuru:プール", "purezento:プレゼント", "supuun:スプーン", "suupu:スープ", "supootsu:スポーツ",
+        "pasuta:パスタ", "piza:ピザ", "posuto:ポスト", "poketto:ポケット", "poppukoon:ポップコーン", "kappu:カップ", "furaipan:フライパン",
+        "petto:ペット",
+        // KY & SH
+        "shatsu:シャツ", "manshon:マンション", "kyabetsu:キャベツ", "kyanpu:キャンプ", "baabekyuu:バーベキュー", "shawaa:シャワー",
+        "shanpuu:シャンプー",
+        // CH & NY
+        "nyuusu:ニュース", "chokoreeto:チョコレート", "shichuu:シチュー", "menyuu:メニュー", "kechappu:ケチャップ",
+        // HY & MY
+        "myuujikaru:ミュージカル",
+        // RY & GY
+        "ryukku:リュック",
+        // J & BY
+        "jamu:ジャム", "juusu:ジュース", "jaketto:ジャケット", "jogingu:ジョギング", "pajama:パジャマ",
+        // PY
+        "konpyuutaa:コンピューター",
     ),
 )

@@ -187,6 +187,8 @@
     <string name="nothing_words">Schließe deine erste Lektion ab, dann gibt es Wörter zu lesen.</string>
     <string name="new_words">Neue Wörter zum Lesen</string>
     <string name="new_word">Neues Wort</string>
+    <string name="mark_sokuon">%1$s (ein kleines %2$s) verdoppelt den Konsonanten danach.</string>
+    <string name="mark_choon">%1$s verlängert den Vokal davor. Tippe den Vokal doppelt oder einen Bindestrich.</string>
     <string name="missed_words">Diese Wörter noch einmal üben</string>
     <string name="read_them_now">Jetzt lesen</string>
     <string name="glossary">Wörterliste</string>
@@ -272,7 +274,7 @@
     <string name="glossary_add_hint">Mit + fügst du eigene Wörter hinzu. Mit dem Stift änderst du die Bedeutung eines Wortes.</string>
     <string name="word_input">Wort (Kana oder Rōmaji)</string>
     <string name="word_check_empty">Gib das Wort in Kana ein, oder in Rōmaji, dann wird es umgewandelt.</string>
-    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Kana aus den Lektionen (kein kleines Tsu, kein Längenstrich).</string>
+    <string name="word_check_unsupported">„%1$s“ geht nicht: nur die Kana aus den Lektionen, und ein kleines Tsu oder ein Längenstrich nur dort, wo man sie lesen kann.</string>
     <string name="word_check_too_long">Ein Wort darf höchstens %1$d Kana haben.</string>
     <string name="word_check_duplicate">%1$s steht schon in der Wörterliste.</string>
     <string name="meanings_title">Bedeutung</string>

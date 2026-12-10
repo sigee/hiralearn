@@ -33,8 +33,14 @@ class CustomWordsTest {
         assertEquals("じず", Hiragana.fromRomaji("jizu"))
         assertEquals("ぢづを", Hiragana.fromRomaji("diduwo"))
         assertEquals("お", Hiragana.fromRomaji("o"))
-        // っ and unknown letters can't be converted.
-        assertNull(Hiragana.fromRomaji("kitte"))
+        // A doubled consonant is the small っ (t before ch); hiragana has no long-vowel mark, so a macron is the vowel twice.
+        assertEquals("きって", Hiragana.fromRomaji("kitte"))
+        assertEquals("まっちゃ", Hiragana.fromRomaji("matcha"))
+        assertEquals("まっちゃ", Hiragana.fromRomaji("maccha"))
+        assertEquals("とおい", Hiragana.fromRomaji("tōi"))
+        assertEquals("おおきい", Hiragana.fromRomaji("ookii"))
+        // Unknown letters, and a dash in a script without ー, can't be converted.
+        assertNull(Hiragana.fromRomaji("ra-men"))
         assertNull(Hiragana.fromRomaji("lemon"))
         assertNull(Hiragana.fromRomaji("ny"))
     }
@@ -56,17 +62,23 @@ class CustomWordsTest {
         assertEquals("ぞう", ok("ZOU", emptyList()).text)
         assertEquals("ああ", ok("Aa", emptyList()).text)
         assertEquals("ほんや", ok("hon'ya", emptyList()).text)
-        assertEquals("っ", assertIs<WordCheck.Unsupported>(Hiragana.checkWord("きって", Hiragana.words)).part)
+        assertEquals("っ", assertIs<WordCheck.Unsupported>(Hiragana.checkWord("あっ", Hiragana.words)).part)
+        assertEquals("らっぱ", ok("rappa", emptyList()).text)
     }
 
     @Test
     fun checkRejectsWhatTheLessonsDontTeach() {
         assertEquals(WordCheck.Empty, Hiragana.checkWord("  ", Hiragana.words))
-        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("きって", Hiragana.words))
+        // A small っ must come before a kana starting with a consonant; hiragana words have no ー.
+        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("あっ", Hiragana.words))
+        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("っか", Hiragana.words))
+        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("かっあ", Hiragana.words))
+        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("かっん", Hiragana.words))
+        assertEquals(WordCheck.Unsupported("っ"), Hiragana.checkWord("かっっか", Hiragana.words))
         assertEquals(WordCheck.Unsupported("ー"), Hiragana.checkWord("らーめん", Hiragana.words))
         assertEquals(WordCheck.Unsupported("カ"), Hiragana.checkWord("カメラ", Hiragana.words))
         assertEquals(WordCheck.Unsupported("ゃ"), Hiragana.checkWord("ゃ", Hiragana.words))
-        assertEquals(WordCheck.Unsupported("tt"), Hiragana.checkWord("kitte", Hiragana.words))
+        assertEquals(WordCheck.Unsupported("-m"), Hiragana.checkWord("ra-men", Hiragana.words))
         assertEquals(WordCheck.Unsupported("l"), Hiragana.checkWord("l", Hiragana.words))
         assertEquals(WordCheck.Ok("あ".repeat(Words.MAX_CUSTOM_KANA), List(Words.MAX_CUSTOM_KANA) { Hiragana.byChar("あ")!! }), Hiragana.checkWord("あ".repeat(10), emptyList()))
         assertEquals(WordCheck.TooLong, Hiragana.checkWord("あ".repeat(Words.MAX_CUSTOM_KANA + 1), emptyList()))

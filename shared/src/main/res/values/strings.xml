@@ -200,6 +200,8 @@
     <string name="nothing_words">Finish your first lesson, then there are words to read.</string>
     <string name="new_words">New words to read</string>
     <string name="new_word">New word</string>
+    <string name="mark_sokuon">%1$s (a small %2$s) doubles the consonant after it.</string>
+    <string name="mark_choon">%1$s makes the vowel before it long. Type that vowel twice or a dash.</string>
     <string name="missed_words">Words to practise again</string>
     <string name="read_them_now">Read them now</string>
     <string name="glossary">Glossary</string>
@@ -292,7 +294,7 @@
     <string name="glossary_add_hint">Add your own words with +. The pencil changes a word\'s meaning.</string>
     <string name="word_input">Word (kana or rōmaji)</string>
     <string name="word_check_empty">Type the word in kana, or in rōmaji to have it converted.</string>
-    <string name="word_check_unsupported">“%1$s” can\'t be used: only the kana the lessons teach (no small tsu, no long-vowel mark).</string>
+    <string name="word_check_unsupported">“%1$s” can\'t be used: only the kana the lessons teach, and a small tsu or long-vowel mark only where it can be read.</string>
     <string name="word_check_too_long">A word can have at most %1$d kana.</string>
     <string name="word_check_duplicate">%1$s is already in the word list.</string>
     <string name="meanings_title">Meaning</string>

@@ -1,5 +1,13 @@
+"""Converts KanjiVG SVGs (one per character, named by code point, e.g. 03042.svg) into the stroke data of a script.
+
+Usage: py tools/kvg2txt.py <svg dir> <out file> <Script name>
+  py tools/kvg2txt.py kvg-hira core/src/main/resources/hiragana_strokes.txt Hiragana
+  py tools/kvg2txt.py kvg-kata core/src/main/resources/katakana_strokes.txt Katakana
+The SVGs come from https://github.com/KanjiVG/kanjivg (kanji/<code point>.svg): the script's kana, its small kana
+(ゃゅょっ) and, for katakana, ー."""
 import sys, re, os, math
 src, out = sys.argv[1], sys.argv[2]
+script = sys.argv[3] if len(sys.argv) > 3 else "Hiragana"
 TOK = re.compile(r'[MmCcSsLlZzHhVv]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?')
 def bez(p0,p1,p2,p3,n=12):
     return [tuple(((1-t)**3)*a+3*((1-t)**2)*t*b+3*(1-t)*t*t*c+t**3*d for a,b,c,d in zip(p0,p1,p2,p3)) for t in [i/n for i in range(1,n+1)]]
@@ -42,5 +50,5 @@ for f in sorted(os.listdir(src)):
         if len(q)==1: q.append(p[-1])
         strokes.append(' '.join(f'{x:.1f},{y:.1f}' for x,y in q))
     lines.append(ch+'\t'+';'.join(strokes))
-open(out,'w',encoding='utf-8',newline='\n').write('# Hiragana stroke data derived from KanjiVG (c) Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net\n# Format: <char>\t<stroke>;<stroke>... where a stroke is space-separated x,y points in a 109x109 box, in stroke order.\n'+'\n'.join(lines)+'\n')
+open(out,'w',encoding='utf-8',newline='\n').write('# '+script+' stroke data derived from KanjiVG (c) Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net\n# Format: <char>\t<stroke>;<stroke>... where a stroke is space-separated x,y points in a 109x109 box, in stroke order.\n'+'\n'.join(lines)+'\n')
 print(len(lines))

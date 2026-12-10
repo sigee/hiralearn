@@ -5,14 +5,16 @@ Guidance for AI coding agents (and humans) working on HiraLearn and KataLearn. S
 ## Project
 
 Native Android apps teaching Japanese kana (reading, writing, listening) with Memrise-style spaced repetition: **HiraLearn**
-(hiragana, native words) and **KataLearn** (katakana, loanwords; not released yet). They are one app built for two
+(hiragana, native words) and **KataLearn** (katakana, loanwords; ready, not released yet). They are one app built for two
 scripts: same look, same behaviour, shared code, so a fix lands in both. Offline first; optional online sync is planned,
 so keep the data model sync-friendly (see below).
 
 - `core/` (package `hu.sigee.moji.core`): pure Kotlin/JVM library, **no Android dependencies**. Scheduler
   (`Scheduler.kt`), session engine (`StudySession.kt`), handwriting grader (`Handwriting.kt`), and the scripts:
   `KanaScript` (`Kana.kt`: catalogue, look-alikes, stroke data, bundled words, rōmaji conversion) with its two instances
-  `Hiragana.kt` and `Katakana.kt`; stroke data in `src/main/resources/hiragana_strokes.txt` (katakana has none yet).
+  `Hiragana.kt` and `Katakana.kt`; stroke data in `src/main/resources/hiragana_strokes.txt` and `katakana_strokes.txt`. A script also has
+  *marks* (`KanaScript.marks`, `KanaGroup.MARK`): the small tsu (っ, ッ) and, in katakana, the long-vowel mark ー.
+  They appear only in words, have no card and no lesson, and are never the mixed-up kana of an answer.
 - `shared/` (package `hu.sigee.moji`): Android library with everything the apps share. Jetpack Compose + Material 3 UI,
   Room persistence, ViewModels, manual DI (`AppContainer` in `MojiApplication.kt`), navigation-compose with string
   routes (`MojiActivity.kt`), all translations.
@@ -25,7 +27,9 @@ so keep the data model sync-friendly (see below).
   scheduled jobs by class name). `FlavorTest` pins both. Anything new of that kind (a receiver, a service, another
   worker) follows the same pattern. Common build setup for the apps (SDK levels, signing, versions, R8) is in the root
   `build.gradle.kts`.
-- `tools/kvg2txt.py`: regenerates the stroke data from KanjiVG SVGs.
+- `tools/`: `kvg2txt.py` regenerates a script's stroke data from KanjiVG SVGs, `subset_fonts.py` the bundled font
+  subsets (with `add_glyphs.py`), and `store/` renders each app's Play graphics and screenshots into
+  `fastlane/<app>/metadata/android/` (`render.sh <app>`, `APP=<app> . screenshots.sh`).
 
 ## Commands
 
@@ -76,7 +80,8 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
   never mix.
 - **Word ids are permanent** too, and unique across apps (the `wordSpecs` of `Hiragana.kt` / `Katakana.kt`). Hiragana
   words are native words, katakana words are loanwords, as in real Japanese: never the same word in both scripts. A new
-  word needs only catalogue kana (no っ or ー yet), a `word_<id>` string in every language in its app's
+  word needs only catalogue kana and the script's marks (each where it can be read: っ before a consonant, ー after a
+  vowel; hiragana words have no ー), a `word_<id>` string in every language in its app's
   `res/values*/words.xml`, and an entry in that app's `WordMeanings.kt` (`FlavorTest` checks both).
 - **The learner's own words** live in Room (`custom_words`, ids `my-<uuid>`, soft-deleted), and their meanings (also
   overrides of bundled meanings) in `word_meanings`, one row per word and language (empty text = cleared). Anything that
@@ -91,6 +96,9 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
   - Practice (nothing due) never pushes a card further out, but its mistakes and mix-ups do reset cards;
   - readable words have cards of their own (one per word and skill) and are asked between kana in Review and Practice,
     by the same rules: known words come back later, missed ones sooner.
+- **Marks** have no card: readability and word cards look at `Word.cardKana` (the kana without marks), options never
+  swap a mark, and a wrong mark is a wrong answer but no mix-up. A word with a mark explains it when new and in its
+  feedback (`MarkNotes`). Typed readings accept a long vowel twice, with a dash or a macron (koohii, ko-hi-, kōhī).
 - **Word cards** (`WordCards` in `WordQuiz.kt`, table `word_cards`) live in a map of their own, never mixed with kana
   cards; their `CardId.kanaId` holds the word id.
 - **Database changes**: bump the `@Database` version, add a Room migration (never destructive fallback, since user
@@ -108,9 +116,9 @@ mutant survives, add a test that pins the behaviour (see `MutationGapTest.kt`) r
   `R.array.lesson_titles` / `R.array.group_titles` (`ui/Strings.kt`), so keep those arrays in lesson order (the same
   for every script).
   German durations follow "in", so plural forms use the dative ("Tagen").
-- The bundled fonts are subsets: if a translation needs a new character, re-subset (see `tools/`). Klee One has no
-  katakana yet (KataLearn falls back to the system font until it is re-subset). Noto Serif JP lacks
-  ő/ű, which `tools/add_glyphs.py` builds from its own o/u and acute accent (run it on both weights after subsetting).
+- The bundled fonts are subsets: if a translation needs a new character, add it to `RANGES` in
+  `tools/subset_fonts.py` and re-run it (it keeps every glyph already there unchanged). Noto Serif JP lacks
+  ő/ű, which `tools/add_glyphs.py` builds from its own o/u and acute accent (`subset_fonts.py` runs it on both weights).
 - Stroke data is KanjiVG, CC BY-SA 3.0. Keep the attribution (file header, README, Settings → About → Licences).
 - Everything bundled must be credited in the Licences screen (`ui/settings/LicensesScreen.kt`, texts in `res/raw`):
   a new library goes into `library_names` (and needs its licence text if it isn't Apache 2.0), a new font into
@@ -129,12 +137,12 @@ The app looks like a calligraphy desk. Keep new UI in this style; the building b
   (strong), via `inkLevel()` / `InkedKana`. Don't reintroduce coloured tiles.
 - **Shapes**: no plain Material cards. Use `inkWash()` blobs for panels, `InkButton` (elliptic ink blot) for
   buttons, `ManuscriptSquare` for kana cells, `PaperOption` for answer choices, `Seal` for stamps.
-- **Seals and marks contain no kanji** (the app teaches hiragana only): seals say "OK"; right/wrong are a brushed
+- **Seals and marks contain no kanji** (the apps teach kana only): seals say "OK"; right/wrong are a brushed
   ○ / × (`BrushMark`).
 - **Ink strokes** go through `brushPath()` (HAND = speed-based width for the learner, REFERENCE = calligraphic
   profile for model strokes).
 - **Fonts**: `KanaFont` (Klee One, textbook handwriting) for every displayed kana, `SerifFont` (Noto Serif JP) for
-  text. Both are subset to hiragana + Latin; re-run the subsetting if new characters are needed.
+  text. Both are subset to Latin and both kana scripts; re-run `tools/subset_fonts.py` if new characters are needed.
 
 ## Build setup gotchas
 

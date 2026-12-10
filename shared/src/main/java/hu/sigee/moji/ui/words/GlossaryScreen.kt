@@ -97,7 +97,7 @@ class GlossaryViewModel(container: AppContainer) : ViewModel() {
             val level = Words.readingLevel(w, cards)
             when {
                 level != null -> GlossaryEntry(w, level)
-                Words.isCustom(w.id) -> GlossaryEntry(w, null, w.kana.filter { !cards.containsKey(CardId(it.id, Skill.READING)) }.distinct())
+                Words.isCustom(w.id) -> GlossaryEntry(w, null, w.cardKana.filter { !cards.containsKey(CardId(it.id, Skill.READING)) }.distinct())
                 else -> null
             }
         }

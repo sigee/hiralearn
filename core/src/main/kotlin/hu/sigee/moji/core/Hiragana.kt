@@ -41,10 +41,13 @@ object Hiragana : KanaScript(
         "ば" to "は", "び" to "ひ", "ぶ" to "ふ", "べ" to "へ", "ぼ" to "ほ",
         "ぱ" to "は", "ぴ" to "ひ", "ぷ" to "ふ", "ぺ" to "へ", "ぽ" to "ほ",
     ),
+    sokuon = "っ",
+    // Native words don't use the long-vowel mark (おかあさん, not おかーさん).
+    choon = null,
     strokesResource = "/hiragana_strokes.txt",
     /*
-     * Ordered roughly by the lesson that unlocks them. Words use only catalogue kana (no small っ, no ー), so every word
-     * can be read with what the lessons teach. Word ids are permanent.
+     * Ordered roughly by the lesson that unlocks them. Words use only catalogue kana and the small っ, so every word can
+     * be read with what the lessons teach. Word ids are permanent.
      */
     wordSpecs = listOf(
         // Vowels
@@ -99,5 +102,8 @@ object Hiragana : KanaScript(
         "juu:じゅう", "jouzu:じょうず", "byouin:びょういん", "jisho:じしょ", "sanbyaku:さんびゃく",
         // PY
         "pyonpyon:ぴょんぴょん",
+        // With the small っ (added later, so they come after the words above)
+        "kitte:きって", "kitto:きっと", "nikki:にっき", "mittsu:みっつ", "motto:もっと", "yottsu:よっつ", "sekken:せっけん", "kekkon:けっこん",
+        "gakkou:がっこう", "zasshi:ざっし", "kippu:きっぷ", "happa:はっぱ", "shippo:しっぽ", "ippai:いっぱい", "issho:いっしょ", "chotto:ちょっと",
     ),
 )

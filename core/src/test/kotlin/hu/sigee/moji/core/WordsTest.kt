@@ -27,8 +27,16 @@ class WordCatalogTest {
 
     @Test
     fun idsAreTheirReadingSoTranslationsStayFindable() {
-        // Ids are permanent keys; they are the word's reading with di/du for ぢ/づ, like the kana ids.
-        Hiragana.words.forEach { w -> assertEquals(w.id, w.kana.joinToString("") { it.id }, w.text) }
+        // Ids are permanent keys; they are the word's reading with di/du for ぢ/づ, like the kana ids, a small tsu as the
+        // doubled consonant and a long vowel written twice (きって → kitte, コーヒー → koohii).
+        fun idOf(w: Word) = w.kana.withIndex().joinToString("") { (i, k) ->
+            when (k.id) {
+                KanaScript.SOKUON -> w.kana[i + 1].id.let { if (it.startsWith("ch")) "t" else it.take(1) }
+                KanaScript.CHOON -> w.kana[i - 1].id.takeLast(1)
+                else -> k.id
+            }
+        }
+        (Hiragana.words + Katakana.words).forEach { w -> assertEquals(idOf(w).replace(Regex("^(.*?)(-2)?$"), "$1"), w.id.removeSuffix("-2"), w.text) }
     }
 
     @Test
@@ -48,8 +56,12 @@ class WordCatalogTest {
         assertEquals(listOf("kyo", "u"), Hiragana.split("きょう")!!.map { it.id })
         assertEquals(listOf("ki", "yo", "u"), Hiragana.split("きよう")!!.map { it.id })
         assertEquals(listOf("n"), Hiragana.split("ん")!!.map { it.id })
-        assertNull(Hiragana.split("きって"))
+        assertEquals(listOf("ki", KanaScript.SOKUON, "te"), Hiragana.split("きって")!!.map { it.id })
+        assertEquals(listOf("ra", KanaScript.CHOON, "me", "n"), Katakana.split("ラーメン")!!.map { it.id })
+        // Hiragana words have no ー; a mark must stand where it can be read.
         assertNull(Hiragana.split("らーめん"))
+        assertNull(Hiragana.split("きっ"))
+        assertNull(Katakana.split("ーア"))
         assertEquals(emptyList(), Hiragana.split(""))
         assertNull(Hiragana.wordById("nope"))
     }

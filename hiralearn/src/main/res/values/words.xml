@@ -169,4 +169,20 @@
     <string name="word_jisho">dictionary</string>
     <string name="word_sanbyaku">three hundred</string>
     <string name="word_pyonpyon">hopping</string>
+    <string name="word_kitte">stamp</string>
+    <string name="word_kitto">surely</string>
+    <string name="word_nikki">diary</string>
+    <string name="word_mittsu">three (things)</string>
+    <string name="word_motto">more</string>
+    <string name="word_yottsu">four (things)</string>
+    <string name="word_sekken">soap</string>
+    <string name="word_kekkon">marriage</string>
+    <string name="word_gakkou">school</string>
+    <string name="word_zasshi">magazine</string>
+    <string name="word_kippu">ticket</string>
+    <string name="word_happa">leaf</string>
+    <string name="word_shippo">tail</string>
+    <string name="word_ippai">full</string>
+    <string name="word_issho">together</string>
+    <string name="word_chotto">a little</string>
 </resources>

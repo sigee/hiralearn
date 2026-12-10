@@ -67,6 +67,7 @@ import hu.sigee.moji.appContainer
 import hu.sigee.moji.core.DrawingProblem
 import hu.sigee.moji.core.DrawingResult
 import hu.sigee.moji.core.Kana
+import hu.sigee.moji.core.KanaScript
 import hu.sigee.moji.core.QuestionType
 import hu.sigee.moji.core.Skill
 import hu.sigee.moji.core.Stroke
@@ -162,6 +163,8 @@ fun WordQuestionView(
         ) {
             if (isNew) Text(stringResource(R.string.new_word), style = MaterialTheme.typography.labelLarge, color = LocalInkColors.current.seal)
             Prompt(question, evaluation)
+            // A word with っ or ー explains them when it is new and in its feedback.
+            if (isNew || answered) MarkNotes(question.word)
             Spacer(Modifier.height(16.dp))
             when (question.type) {
                 QuestionType.READING_CHOICE, QuestionType.WRITING_CHOICE, QuestionType.LISTENING_CHOICE -> Choices(question, evaluation, onAnswer)
@@ -174,6 +177,25 @@ fun WordQuestionView(
             if (!answered) TextButton(onClick = { onAnswer(WordAnswer.DontKnow) }) { Text(stringResource(R.string.dont_know)) }
         }
         if (evaluation != null) Feedback(evaluation, onContinue, onEditWord)
+    }
+}
+
+/** What the marks of [word] (っ, ー) do; they have no card, so this is where the learner meets them. */
+@Composable
+private fun MarkNotes(word: Word) {
+    val script = LocalContext.current.appContainer.script
+    word.marks.forEach { mark ->
+        val text = when (mark.id) {
+            KanaScript.SOKUON -> stringResource(R.string.mark_sokuon, mark.char, script.byId("tsu")?.char.orEmpty())
+            else -> stringResource(R.string.mark_choon, mark.char)
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
@@ -338,6 +360,7 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Feedback(evaluation: WordEvaluation, onContinue: (Boolean) -> Unit, onEditWord: (Word) -> Unit) {
     val ink = LocalInkColors.current
@@ -347,11 +370,14 @@ private fun Feedback(evaluation: WordEvaluation, onContinue: (Boolean) -> Unit, 
         correct = ok,
         seed = if (ok) 47 else 49,
         summary = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // A long word pushes its rōmaji and the sound button onto the next line rather than squeezing them.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 WordText(word, misreadPosition = evaluation.misread?.position, fontSize = 24.sp, color = ink.ink)
-                Text("  " + word.romaji, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(8.dp))
-                SoundButton(word.text, word.id, size = 36.dp, seed = 29)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(word.romaji, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    SoundButton(word.text, word.id, size = 36.dp, seed = 29)
+                }
             }
             val meaning = wordMeaningOf(word)
             if (meaning != null) Text(stringResource(R.string.word_means, wordMeaning(word)), style = MaterialTheme.typography.bodyLarge)

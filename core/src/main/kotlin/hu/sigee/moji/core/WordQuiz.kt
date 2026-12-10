@@ -32,7 +32,10 @@ internal class WordQuiz(
                 require(answer.kana.size == word.kana.size) { "One drawing per kana of ${word.text}" }
                 val results = word.kana.mapIndexed { i, k -> grader.grade(answer.kana[i], k, known) }
                 val ok = results.all { it.correct }
-                val misread = results.withIndex().firstNotNullOfOrNull { (i, r) -> r.lookedLike?.let { Misread(i, it) } }
+                // A mark drawn like a kana is wrong, but no mix-up: marks have no card.
+                val misread = results.withIndex().firstNotNullOfOrNull { (i, r) ->
+                    r.lookedLike?.takeUnless { word.kana[i].isMark }?.let { Misread(i, it) }
+                }
                 WordEvaluation(question, answer, ok, if (ok) null else misread, results)
             }
         }
@@ -67,13 +70,13 @@ internal class WordQuiz(
         canDraw(word, drawingEnabled) && word.kana.none { k -> script.soundAlikesOf(k).any { it.lesson <= k.lesson } }
 
     /**
-     * The right spelling plus up to [StudySession.OPTION_COUNT]-1 wrong ones, each the word with one kana swapped:
+     * The right spelling plus up to [StudySession.OPTION_COUNT]-1 wrong ones, each the word with one kana (never a mark) swapped:
      * for a look-alike the learner knows first, then another known kana, then any kana. A swapped kana never sounds
      * like the original (じ/ぢ would make two options the same reading), and no two options read the same, so the
      * options work for reading, writing and listening alike.
      */
     private fun optionsFor(word: Word): List<WordOption> {
-        val tiers = word.kana.indices.map { i ->
+        val tiers = word.kana.indices.filterNot { word.kana[it].isMark }.map { i ->
             val original = word.kana[i]
             val sameShape = script.all.filter { it.char.length == original.char.length && !it.soundsLike(original) }
             val alike = script.lookAlikesOf(original).filter { it in known && it in sameShape }
@@ -114,7 +117,7 @@ object WordCards {
 
     /** Every kana of [word] has a [skill] card, so the word can be asked in that skill. */
     fun canAsk(word: Word, skill: Skill, states: Map<CardId, CardState>): Boolean =
-        word.kana.all { states.containsKey(CardId(it.id, skill)) }
+        word.cardKana.all { states.containsKey(CardId(it.id, skill)) }
 
     /** Due word cards of [skills] whose word can still be asked, most overdue first. */
     fun due(
