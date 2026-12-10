@@ -1,4 +1,4 @@
-# Builds the signed Play bundles of both apps (HiraLearn, KataLearn) for a version tag (v0.1.0) and publishes them as one
+# Builds the signed Play bundles of the Moji apps (HiraLearn, KataLearn) for a version tag (v0.1.0) and publishes them as one
 # GitHub Release. The apps share their code and are released together with the same version.
 # Upload each .aab to its app in Play Console by hand. One-time setup (secrets, environment, tag rules) is in README →
 # Releasing.
@@ -25,6 +25,7 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
       APPS: hiralearn katalearn
+      APP_NAMES: HiraLearn, KataLearn # for the release notes; keep in step with APPS
       # Play needs a new, higher versionCode for every upload. The run number only grows (a re-run keeps it). If this
       # workflow is ever deleted and recreated, the count restarts at 1: set the repository variable
       # VERSION_CODE_OFFSET to the last code Play has so new codes continue above it.
@@ -123,8 +124,8 @@ jobs:
           else
             echo "No user-facing changes recorded." > "$notes"
           fi
-          printf '\n---\nversionCode %s (both apps)\n' "$FINAL_CODE" >> "$notes"
+          printf '\n---\nApps: %s. versionCode %s (the same for every app).\n' "$APP_NAMES" "$FINAL_CODE" >> "$notes"
           gh release create "$TAG" dist/* \
             --verify-tag \
-            --title "HiraLearn & KataLearn $VERSION_NAME" \
+            --title "Moji $VERSION_NAME" \
             --notes-file "$notes"

@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Guidance for AI coding agents (and humans) working on HiraLearn and KataLearn. See `README.md` for what the apps do.
+Guidance for AI coding agents (and humans) working on **Moji**, the repository of the apps HiraLearn and KataLearn. See
+`README.md` for what the apps do.
 
 ## Project
 

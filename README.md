@@ -1,11 +1,16 @@
-# HiraLearn
+# Moji
 
-A native Android app (Kotlin, Jetpack Compose) that teaches Japanese hiragana: reading, writing **and** hearing them.
-It works fully offline. The data model is built so that optional online sync can be added later.
+Native Android apps (Kotlin, Jetpack Compose) that teach Japanese writing: reading, writing **and** hearing it, with
+spaced repetition. Each app teaches one script:
 
-The repository also holds its sister app, **KataLearn** (katakana, with loanwords), which is the same app on another
-script: both are built from the shared modules, so they look and work the same and a fix reaches both. KataLearn is
-ready but not released yet.
+| App | Script | Words | Status |
+| --- | --- | --- | --- |
+| **HiraLearn** (`hu.sigee.hiralearn`) | hiragana | native words | released |
+| **KataLearn** (`hu.sigee.katalearn`) | katakana | loanwords | ready, not released yet |
+
+They are one app built for several scripts: all are built from the shared modules, so they look and work the same and a
+fix reaches every app. They work fully offline. The data model is built so that optional online sync can be added later.
+The examples below are from HiraLearn; KataLearn works the same with katakana.
 
 ## How learning works
 
@@ -127,8 +132,8 @@ both.
    nothing in the code needs bumping.
 2. `.github/workflows/release.yml` checks that the tag is on `master` and looks like `v1.2.3`, sets `versionName` from
    the tag (`0.2.0`) and `versionCode` to the workflow's run number (the same for both apps), runs the tests, builds
-   and signs both bundles, and creates one GitHub Release with the two `.aab` files, their R8 mappings and the release
-   notes.
+   and signs both bundles, and creates one GitHub Release, "Moji 0.2.0", with the two `.aab` files, their R8 mappings
+   and the release notes.
 3. Download the `.aab` files from the GitHub Release and upload each in its app's Play Console listing. An app nothing
    changed for (a fix only in the other script's data, say) need not be uploaded; skipping a version is fine in Play.
 
@@ -156,7 +161,10 @@ One-time GitHub setup:
   either app has in Play.
 
 Privacy policy: `docs/privacy-policy.html` covers every app of the repository (English, Hungarian, German), so each
-app's Play Console listing (App content → Privacy policy) points at the same published page. A new app is added to it
+app's Play Console listing (App content → Privacy policy) points at the same published page,
+<https://sigee.github.io/moji/privacy-policy.html> (GitHub Pages from `master` → `/docs`). Pages addresses follow the
+repository name and are not redirected when it is renamed: after a rename, update the link in every app's Play Console
+at once. A new app is added to it
 by name, and its effective date is bumped whenever it changes.
 
 ## Languages
