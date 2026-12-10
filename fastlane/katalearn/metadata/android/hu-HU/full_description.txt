@@ -1,0 +1,32 @@
+A KataLearn mind a 104 katakanát megtanítja: olvasni, írni és hallás után felismerni. Olyan, mint egy kalligráfus íróasztala: minden megtanult kana halvány körvonalból ceruzarajzzá, majd tussá válik, végül megkapja a pecsétjét.
+
+<b>Egyszerre csak néhányat</b>
+Egy lecke legfeljebb öt új kanát mutat be. Mindegyiket nagyban látod, meghallod a hangját, és megnézed a vonássorrendjét. Utána rögtön gyakorlod: kiválasztod a kiejtését, felismered hallás után, átrajzolod, begépeled, végül fejből leírod.
+
+<b>Hozzád igazodó ismétlés</b>
+Minden kanához külön kártya tartozik az olvasáshoz, az íráshoz és a hallás utáni felismeréshez. A jó válasz egyre későbbre teszi a következő ismétlést, órákról hónapokra. A rossz válasz után a kana tíz perc múlva visszatér, és még ugyanabban a körben újra rákérdez. A kérdések veled együtt nehezednek: a feleletválasztást felváltja a gépelés, a kana kiválasztását a rajzolás.
+
+<b>Írj az ujjaddal</b>
+A kézírásodat vonásonként ellenőrzi a minta vonássorrend alapján: alak, vonásszám, sorrend és irány. Ha egy másik kanát írsz, azt is észreveszi.
+
+<b>Tudja, mit kevered</b>
+A katakanában sok a hasonló jel: シ/ツ, ソ/ン, ク/ケ/タ, ウ/ワ/フ… A válaszlehetőségek ezek közül kerülnek ki. Ha összekeversz kettőt, mindkettő hamar visszatér. Az „Amiket összekeversz” rész megmutatja, mely párokat téveszted el a legtöbbször, egy rövid gyakorlás pedig egymás mellé teszi őket.
+
+<b>Olvass valódi jövevényszavakat</b>
+A japán a más nyelvekből átvett szavakat katakanával írja. Amint ismered a betűiket, nagyjából 150 hétköznapi jövevényszót olvashatsz el a コーヒー (kávé) szótól a ベッド (ágy) szóig, és közben megtanulod a kis ッ és a hosszú magánhangzót jelölő ー használatát is.
+
+<b>És még</b>
+• A teljes katakana: alapkanák, dakuten, handakuten és összevont hangok (キャ, シュ, チョ…)
+• Kanatáblázat a haladásoddal
+• Saját szavak felvétele
+• Választható napi emlékeztető, ha ismétlés vár rád
+• Te döntöd el, milyen kérdéstípusokat kérsz
+• Világos és sötét mód
+• Magyar, angol és német nyelven
+
+<b>Adatvédelem és offline működés</b>
+Nincs fiók, nincs reklám, nincs követés. A KataLearn internet nélkül is működik, a haladásod a telefonodon marad. A hangokat a telefonod japán szövegfelolvasója adja.
+
+A hiraganát is tanulod? A HiraLearn ugyanez az alkalmazás hiraganához, japán eredetű szavakkal.
+
+Vonássorrend-adatok: KanjiVG, Ulrich Apel (CC BY-SA 3.0).

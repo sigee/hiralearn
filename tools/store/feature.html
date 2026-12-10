@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Play Store feature graphic (1024x500), one per language. render.sh fills in the fonts (base64, since headless
-     browsers won't load fonts from file:// pages) and the tagline. Ink & Seal style: washi paper, sumi ink, an indigo
+     browsers won't load fonts from file:// pages), the app's name, logo glyph and kana, and the tagline. Ink & Seal style: washi paper, sumi ink, an indigo
      OK seal, and kana going faint outline -> pencil -> ink -> ink + seal, as progress does in the app. -->
 <html lang="__LANG__">
 <head>
@@ -43,27 +43,21 @@
   </g>
 </svg>
 <div class="wash"></div>
-<!-- The launcher icon's あ on manuscript paper (paths from res/drawable/ic_launcher_*.xml, viewport 128). -->
+<!-- The launcher icon's kana on manuscript paper (render.sh takes it from tools/store/icon-<app>.svg, viewport 128). -->
 <svg class="logo" viewBox="14 14 100 100">
   <rect x="16" y="16" width="96" height="96" fill="#FBF7EE" stroke="#B9A57E" stroke-width="0.9"/>
   <path d="M64,18v4 M64,26v4 M64,34v4 M64,42v4 M64,50v4 M64,58v4 M64,66v4 M64,74v4 M64,82v4 M64,90v4 M64,98v4 M64,106v4 M18,64h4 M26,64h4 M34,64h4 M42,64h4 M50,64h4 M58,64h4 M66,64h4 M74,64h4 M82,64h4 M90,64h4 M98,64h4 M106,64h4"
         stroke="#7A5A28" stroke-opacity="0.35" stroke-width="0.8" fill="none"/>
-  <g fill="none" stroke="#1E1D24" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M78,58 C70,80 56,96 44,96 C34,96 32,84 40,76 C52,66 76,62 88,70 C100,78 96,96 76,102" stroke-width="8.5" stroke-opacity="0.16"/>
-    <path d="M36,44 C48,44 62,42 82,38" stroke-width="9"/>
-    <path d="M56,26 C55,46 56,74 64,98" stroke-width="9"/>
-    <path d="M78,58 C70,80 56,96 44,96 C34,96 32,84 40,76 C52,66 76,62 88,70 C100,78 96,96 76,102" stroke-width="8.5"
-          pathLength="1" stroke-dasharray="0.62 2"/>
-  </g>
+__GLYPH__
 </svg>
 <div class="text">
-  <h1>HiraLearn</h1>
+  <h1>__TITLE__</h1>
   <p>__TAGLINE__</p>
   <div class="row">
-    <div class="cell"><span class="new">か</span></div>
-    <div class="cell"><span class="pencil">き</span></div>
-    <div class="cell"><span class="ink">く</span></div>
-    <div class="cell"><span class="strong">け</span><div class="seal">OK</div></div>
+    <div class="cell"><span class="new">__K1__</span></div>
+    <div class="cell"><span class="pencil">__K2__</span></div>
+    <div class="cell"><span class="ink">__K3__</span></div>
+    <div class="cell"><span class="strong">__K4__</span><div class="seal">OK</div></div>
   </div>
 </div>
 </body>

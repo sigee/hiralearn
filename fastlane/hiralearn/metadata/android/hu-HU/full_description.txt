@@ -13,7 +13,7 @@ A kézírásodat vonásonként ellenőrzi a minta vonássorrend alapján: alak, 
 A válaszlehetőségek egymáshoz hasonló kanák közül kerülnek ki (あ/お/め/ぬ, さ/ち/き, ね/れ/わ…). Ha összekeversz kettőt, mindkettő hamar visszatér. Az „Amiket összekeversz” rész megmutatja, mely párokat téveszted el a legtöbbször, egy rövid gyakorlás pedig egymás mellé teszi őket.
 
 <b>Olvass valódi szavakat</b>
-Amint ismered a betűiket, nagyjából 170 hétköznapi japán szót olvashatsz el.
+Amint ismered a betűiket, nagyjából 180 hétköznapi japán szót olvashatsz el.
 
 <b>És még</b>
 • A teljes hiragana: alapkanák, dakuten, handakuten és összevont hangok (きゃ, しゅ, ちょ…)
