@@ -7,6 +7,7 @@ import hu.sigee.moji.core.ReviewEvent
 import hu.sigee.moji.core.Scheduler
 import hu.sigee.moji.core.SessionMode
 import hu.sigee.moji.core.SessionUpdate
+import hu.sigee.moji.core.VoiceSample
 import hu.sigee.moji.core.Skill
 import hu.sigee.moji.testing.TestApp
 import hu.sigee.moji.testing.learnedCard
@@ -87,6 +88,22 @@ class ProgressRepositoryTest {
 
         assertEquals(2, repo.answersSince(now).first())
         assertEquals(0, repo.answersSince(now + 2).first())
+    }
+
+    @Test
+    fun aNewVoiceSaysOnlyWhatTheLearnerMixesUpWhenListening() = scope.runTest {
+        assertEquals(VoiceSample.default(app.container.script), repo.voiceSample(now))
+
+        repo.save(
+            SessionUpdate(
+                events = listOf(
+                    event("re", false, confusedWith = "ne", skill = Skill.LISTENING),
+                    event("nu", false, confusedWith = "me"),
+                ),
+            ),
+        )
+
+        assertEquals(listOf("ne", "re"), repo.voiceSample(now).map { it.id })
     }
 
     @Test

@@ -24,7 +24,9 @@ import android.os.Build
 import android.app.LocaleManager
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,7 +42,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -70,6 +76,12 @@ import hu.sigee.moji.BuildConfig
 import hu.sigee.moji.R
 import hu.sigee.moji.appContainer
 import hu.sigee.moji.audio.KanaVoice
+import hu.sigee.moji.audio.VoiceOption
+import hu.sigee.moji.core.VoiceSample
+import hu.sigee.moji.ui.components.SoundButton
+import hu.sigee.moji.ui.theme.KanaFont
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import hu.sigee.moji.core.QuestionTypes
 import hu.sigee.moji.data.FeedbackPanelMode
 import hu.sigee.moji.data.ThemeMode
@@ -171,6 +183,8 @@ fun SettingsScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                             Toast.makeText(context, R.string.no_voice_settings, Toast.LENGTH_SHORT).show()
                         }
                     }, outlined = true, seed = 11)
+                } else {
+                    VoicePicker(voiceStatus)
                 }
             }
 
@@ -357,6 +371,93 @@ private fun LanguageChoice() {
         }
     }
 }
+
+/**
+ * The Japanese voices of every engine on the phone, plus the phone's default, in a drop-down list. Picking one switches
+ * to it at once and says the sample with it, so the learner can compare voices by ear. A phone with a single voice gets
+ * a way to download more instead, since an unclear voice is what brings the learner here.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun VoicePicker(status: KanaVoice.Status) {
+    val context = LocalContext.current
+    val container = context.appContainer
+    val chosen by container.settings.voice.collectAsStateWithLifecycle()
+    var voices by remember { mutableStateOf<List<VoiceOption>?>(null) }
+    // Voices can be installed or removed while the learner is away, and a new engine only answers once it is ready.
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumes++
+        onPauseOrDispose { }
+    }
+    val ready = status == KanaVoice.Status.READY
+    LaunchedEffect(ready, resumes) { if (ready) voices = container.voice.japaneseVoices() }
+    // Shown as well as said, so the learner knows what they should hear.
+    var sample by remember { mutableStateOf(VoiceSample.default(container.script)) }
+    LaunchedEffect(resumes) { sample = container.progress.voiceSample(container.clock()) }
+    val options = voices ?: return
+    val canChoose = options.size > 1 || chosen != null
+
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.voice_title), style = MaterialTheme.typography.bodyLarge)
+    Text(
+        stringResource(if (canChoose) R.string.voice_hint else R.string.voice_single_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (canChoose) {
+        Spacer(Modifier.height(8.dp))
+        val defaultLabel = stringResource(R.string.voice_default)
+        val labels = options.associate { option ->
+            val label = if (option.needsNetwork) R.string.voice_option_online else R.string.voice_option
+            option.choice to stringResource(label, option.engineLabel, option.number)
+        }
+        var open by remember { mutableStateOf(false) }
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                // A chosen voice that has since gone is spoken by the default, so it shows as the default.
+                value = chosen?.let { labels[it] } ?: defaultLabel,
+                onValueChange = {},
+                readOnly = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // A read-only field takes no taps itself; this layer opens the list.
+            Box(Modifier.matchParentSize().clickable(role = Role.DropdownList) { open = true })
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                DropdownMenuItem(text = { Text(defaultLabel) }, onClick = {
+                    open = false
+                    container.chooseVoice(null, sample)
+                })
+                options.forEach { option ->
+                    DropdownMenuItem(text = { Text(labels.getValue(option.choice)) }, onClick = {
+                        open = false
+                        container.chooseVoice(option.choice, sample)
+                    })
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.voice_sample_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            sample.forEach { kana ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(kana.char, fontFamily = KanaFont, style = MaterialTheme.typography.headlineSmall)
+                    Text(kana.romaji, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        // Says the sample again with the voice in use.
+        SoundButton(VoiceSample.spoken(sample), "voice-sample", size = 44.dp)
+    }
+    Spacer(Modifier.height(8.dp))
+    InkButton(stringResource(R.string.more_voices), {
+        if (!container.voice.openInstall(context)) Toast.makeText(context, R.string.no_voice_settings, Toast.LENGTH_SHORT).show()
+    }, outlined = true, seed = 14)
+}
+
 
 /** One question-type switch; disabled when flipping it would leave a skill with no question type. */
 @Composable

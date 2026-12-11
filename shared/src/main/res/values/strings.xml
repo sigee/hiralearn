@@ -133,6 +133,14 @@
     <string name="no_japanese_voice">This phone has no Japanese text-to-speech voice, so listening is off. Install one, then come back.</string>
     <string name="install_voice">Install a Japanese voice</string>
     <string name="no_voice_settings">No text-to-speech settings found on this phone.</string>
+    <string name="voice_title">Japanese voice</string>
+    <string name="voice_hint">If a sound is hard to make out, try another voice. Picking one makes it say the kana you mix up when listening.</string>
+    <string name="voice_default">Phone default</string>
+    <string name="voice_option">%1$s %2$d</string>
+    <string name="voice_option_online">%1$s %2$d (online)</string>
+    <string name="voice_sample_label">It says:</string>
+    <string name="voice_single_hint">This phone has only one Japanese voice. If a sound is hard to make out, download more voices in the phone\'s text-to-speech settings, then pick one here.</string>
+    <string name="more_voices">Download more voices</string>
     <string name="progress">Progress</string>
     <string name="progress_local">Progress is stored on this device. Export it to a file to keep a copy or to move it to another phone.</string>
     <string name="export_progress">Export progress</string>
