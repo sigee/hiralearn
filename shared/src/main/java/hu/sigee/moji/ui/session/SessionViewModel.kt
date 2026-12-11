@@ -24,8 +24,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -62,7 +60,6 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
     private var evaluation: Evaluation? = null
     private var wordEvaluation: WordEvaluation? = null
     private val autoAdvance = AutoAdvanceTimer(viewModelScope)
-    private val saveLock = Mutex()
 
     init {
         viewModelScope.launch {
@@ -153,7 +150,7 @@ class SessionViewModel(private val mode: SessionMode, private val container: App
 
     /** Saved in the app scope after every step, so quitting mid-session keeps all progress made so far. */
     private fun save(update: SessionUpdate) {
-        container.appScope.launch { saveLock.withLock { container.progress.save(update) } }
+        container.saveProgress(update)
     }
 
     companion object {

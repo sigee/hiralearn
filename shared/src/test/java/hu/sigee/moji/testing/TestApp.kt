@@ -20,7 +20,7 @@ import hu.sigee.moji.core.Task
 import hu.sigee.moji.core.WordAnswer
 import hu.sigee.moji.core.WordQuestion
 import hu.sigee.moji.data.MojiDatabase
-import androidx.room.withTransaction
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.TestScope
 
@@ -40,14 +40,16 @@ class TestApp(private val scope: TestScope) {
     val container = AppContainer(context, HIRAGANA, appScope = scope.backgroundScope, clock = { now }, createDatabase = { database })
 
     /**
-     * Runs everything due on the test scheduler and waits until the saves it started are written. Room writes on a thread
-     * of its own, so advancing the scheduler alone may return before the transaction commits; an empty transaction
-     * queues behind it.
+     * Runs everything due on the test scheduler and waits until every save started so far is written. Room writes on
+     * a thread of its own, so advancing the scheduler alone may return before a save commits.
      */
     suspend fun awaitSaves() {
-        scope.advanceUntilIdle()
-        database.withTransaction { }
-        scope.advanceUntilIdle()
+        while (true) {
+            scope.advanceUntilIdle()
+            val saves = container.unfinishedSaves()
+            if (saves.isEmpty()) break
+            saves.joinAll()
+        }
     }
 
     /** The `correct` column of every logged answer, oldest first. */

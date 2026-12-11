@@ -8,6 +8,7 @@ import java.util.Locale
 import hu.sigee.moji.audio.KanaVoice
 import hu.sigee.moji.core.KanaScript
 import hu.sigee.moji.core.QuestionTypes
+import hu.sigee.moji.core.SessionUpdate
 import hu.sigee.moji.core.StrokeLibrary
 import hu.sigee.moji.data.BackupRepository
 import hu.sigee.moji.data.MojiDatabase
@@ -17,7 +18,9 @@ import hu.sigee.moji.data.UserMeanings
 import hu.sigee.moji.data.WordRepository
 import hu.sigee.moji.reminder.ReviewReminder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +30,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The application of every app in the family; an app subclasses it and names its [flavor] (and its manifest names the
@@ -92,6 +97,23 @@ class AppContainer(
         val config = Configuration(appContext.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
         return appContext.createConfigurationContext(config).resources
     }
+
+    private val saveLock = Mutex()
+    private val pendingSaves = mutableSetOf<Job>()
+
+    /**
+     * Saves a session step in [appScope], so leaving a session right after an answer keeps it. Saves are written one
+     * at a time, in the order they were made.
+     */
+    fun saveProgress(update: SessionUpdate) {
+        val job = appScope.launch(start = CoroutineStart.LAZY) { saveLock.withLock { progress.save(update) } }
+        synchronized(pendingSaves) { pendingSaves += job }
+        job.invokeOnCompletion { synchronized(pendingSaves) { pendingSaves -= job } }
+        job.start()
+    }
+
+    /** The saves not written yet; tests wait for them. */
+    internal fun unfinishedSaves(): List<Job> = synchronized(pendingSaves) { pendingSaves.toList() }
 
     /** [questionTypes] as of right now, without waiting for the flow to catch up. */
     fun questionTypesNow(): QuestionTypes = effectiveTypes(settings.questionTypes.value, voice.status.value)
