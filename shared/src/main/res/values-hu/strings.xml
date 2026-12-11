@@ -248,11 +248,16 @@
         <item>D-sor</item>
         <item>B-sor</item>
         <item>P-sor</item>
-        <item>KY és SH</item>
-        <item>CH és NY</item>
-        <item>HY és MY</item>
-        <item>RY és GY</item>
-        <item>J és BY</item>
+        <item>KY</item>
+        <item>SH</item>
+        <item>CH</item>
+        <item>NY</item>
+        <item>HY</item>
+        <item>MY</item>
+        <item>RY</item>
+        <item>GY</item>
+        <item>J</item>
+        <item>BY</item>
         <item>PY</item>
     </string-array>
     <string-array name="group_titles">

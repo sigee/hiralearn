@@ -261,11 +261,16 @@
         <item>D-row</item>
         <item>B-row</item>
         <item>P-row</item>
-        <item>KY &amp; SH</item>
-        <item>CH &amp; NY</item>
-        <item>HY &amp; MY</item>
-        <item>RY &amp; GY</item>
-        <item>J &amp; BY</item>
+        <item>KY</item>
+        <item>SH</item>
+        <item>CH</item>
+        <item>NY</item>
+        <item>HY</item>
+        <item>MY</item>
+        <item>RY</item>
+        <item>GY</item>
+        <item>J</item>
+        <item>BY</item>
         <item>PY</item>
     </string-array>
     <string-array name="group_titles">

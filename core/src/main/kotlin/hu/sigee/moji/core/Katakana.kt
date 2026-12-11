@@ -22,11 +22,16 @@ object Katakana : KanaScript(
         row("D-row", KanaGroup.DAKUTEN, "ダ:da", "ヂ:ji:di|#di", "ヅ:zu:du|#du", "デ:de", "ド:do"),
         row("B-row", KanaGroup.DAKUTEN, "バ:ba", "ビ:bi", "ブ:bu", "ベ:be", "ボ:bo"),
         row("P-row", KanaGroup.DAKUTEN, "パ:pa", "ピ:pi", "プ:pu", "ペ:pe", "ポ:po"),
-        row("KY & SH", KanaGroup.YOON, "キャ:kya", "キュ:kyu", "キョ:kyo", "シャ:sha:sya", "シュ:shu:syu", "ショ:sho:syo"),
-        row("CH & NY", KanaGroup.YOON, "チャ:cha:tya|cya", "チュ:chu:tyu|cyu", "チョ:cho:tyo|cyo", "ニャ:nya", "ニュ:nyu", "ニョ:nyo"),
-        row("HY & MY", KanaGroup.YOON, "ヒャ:hya", "ヒュ:hyu", "ヒョ:hyo", "ミャ:mya", "ミュ:myu", "ミョ:myo"),
-        row("RY & GY", KanaGroup.YOON, "リャ:rya", "リュ:ryu", "リョ:ryo", "ギャ:gya", "ギュ:gyu", "ギョ:gyo"),
-        row("J & BY", KanaGroup.YOON, "ジャ:ja:zya|jya", "ジュ:ju:zyu|jyu", "ジョ:jo:zyo|jyo", "ビャ:bya", "ビュ:byu", "ビョ:byo"),
+        row("KY", KanaGroup.YOON, "キャ:kya", "キュ:kyu", "キョ:kyo"),
+        row("SH", KanaGroup.YOON, "シャ:sha:sya", "シュ:shu:syu", "ショ:sho:syo"),
+        row("CH", KanaGroup.YOON, "チャ:cha:tya|cya", "チュ:chu:tyu|cyu", "チョ:cho:tyo|cyo"),
+        row("NY", KanaGroup.YOON, "ニャ:nya", "ニュ:nyu", "ニョ:nyo"),
+        row("HY", KanaGroup.YOON, "ヒャ:hya", "ヒュ:hyu", "ヒョ:hyo"),
+        row("MY", KanaGroup.YOON, "ミャ:mya", "ミュ:myu", "ミョ:myo"),
+        row("RY", KanaGroup.YOON, "リャ:rya", "リュ:ryu", "リョ:ryo"),
+        row("GY", KanaGroup.YOON, "ギャ:gya", "ギュ:gyu", "ギョ:gyo"),
+        row("J", KanaGroup.YOON, "ジャ:ja:zya|jya", "ジュ:ju:zyu|jyu", "ジョ:jo:zyo|jyo"),
+        row("BY", KanaGroup.YOON, "ビャ:bya", "ビュ:byu", "ビョ:byo"),
         row("PY", KanaGroup.YOON, "ピャ:pya", "ピュ:pyu", "ピョ:pyo"),
     ),
     /*
@@ -92,16 +97,16 @@ object Katakana : KanaScript(
         "panda:パンダ", "toranpu:トランプ", "puuru:プール", "purezento:プレゼント", "supuun:スプーン", "suupu:スープ", "supootsu:スポーツ",
         "pasuta:パスタ", "piza:ピザ", "posuto:ポスト", "poketto:ポケット", "poppukoon:ポップコーン", "kappu:カップ", "furaipan:フライパン",
         "petto:ペット",
-        // KY & SH
+        // KY, SH
         "shatsu:シャツ", "manshon:マンション", "kyabetsu:キャベツ", "kyanpu:キャンプ", "baabekyuu:バーベキュー", "shawaa:シャワー",
         "shanpuu:シャンプー",
-        // CH & NY
+        // CH, NY
         "nyuusu:ニュース", "chokoreeto:チョコレート", "shichuu:シチュー", "menyuu:メニュー", "kechappu:ケチャップ",
-        // HY & MY
+        // HY, MY
         "myuujikaru:ミュージカル",
-        // RY & GY
+        // RY, GY
         "ryukku:リュック",
-        // J & BY
+        // J, BY
         "jamu:ジャム", "juusu:ジュース", "jaketto:ジャケット", "jogingu:ジョギング", "pajama:パジャマ",
         // PY
         "konpyuutaa:コンピューター",
