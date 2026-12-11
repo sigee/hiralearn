@@ -7,6 +7,7 @@ import hu.sigee.moji.core.CardState
 import hu.sigee.moji.core.ConfusionPair
 import hu.sigee.moji.core.Confusions
 import hu.sigee.moji.core.DrillAnswer
+import hu.sigee.moji.core.Kana
 import hu.sigee.moji.core.KanaScript
 import hu.sigee.moji.core.QuestionType
 import hu.sigee.moji.core.Scheduler
@@ -21,6 +22,7 @@ import hu.sigee.moji.core.ReviewEvent
 import hu.sigee.moji.core.SessionUpdate
 import java.time.LocalTime
 import hu.sigee.moji.core.StudySession
+import hu.sigee.moji.core.VoiceSample
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +54,9 @@ class ProgressRepository(private val dao: ProgressDao, private val script: KanaS
 
     suspend fun confusionsSnapshot(now: Long): List<ConfusionPair> =
         Confusions.rank(script, dao.mixUps().map { it.toCore() }, now, dao.drillAnswers().map { it.toCore() })
+
+    /** What a newly chosen voice says: the kana the learner mixes up when listening (see [VoiceSample]). */
+    suspend fun voiceSample(now: Long): List<Kana> = VoiceSample.kana(script, dao.listeningMixUps().map { it.toCore() }, now)
 
     suspend fun save(update: SessionUpdate) {
         if (update.cards.isEmpty() && update.events.isEmpty() && update.wordCards.isEmpty()) return
@@ -216,6 +221,9 @@ enum class FeedbackPanelMode {
 /** Whether the daily review reminder is on, and at what time of day. */
 data class ReminderSettings(val enabled: Boolean = false, val time: LocalTime = Reminder.DEFAULT_TIME)
 
+/** A text-to-speech voice: the [engine]'s package and the voice's [name] within it. */
+data class VoiceChoice(val engine: String, val name: String)
+
 /** Small user preferences. */
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -307,7 +315,29 @@ class SettingsStore(context: Context) {
         prefs.edit { putBoolean(KEY_FEEDBACK_FOLDED, folded) }
     }
 
+    private val _voice = MutableStateFlow(
+        prefs.getString(KEY_VOICE_ENGINE, null)?.let { engine -> prefs.getString(KEY_VOICE_NAME, null)?.let { VoiceChoice(engine, it) } },
+    )
+
+    /** The Japanese voice the learner picked; null for the phone's default. */
+    val voice: StateFlow<VoiceChoice?> = _voice.asStateFlow()
+
+    fun setVoice(choice: VoiceChoice?) {
+        prefs.edit {
+            if (choice == null) {
+                remove(KEY_VOICE_ENGINE)
+                remove(KEY_VOICE_NAME)
+            } else {
+                putString(KEY_VOICE_ENGINE, choice.engine)
+                putString(KEY_VOICE_NAME, choice.name)
+            }
+        }
+        _voice.value = choice
+    }
+
     private companion object {
+        const val KEY_VOICE_ENGINE = "voice_engine"
+        const val KEY_VOICE_NAME = "voice_name"
         const val KEY_FEEDBACK_MODE = "feedback_panel_mode"
         const val KEY_FEEDBACK_FOLDED = "feedback_panel_folded"
         const val KEY_REMINDER_ON = "reminder_enabled"

@@ -115,6 +115,9 @@ abstract class ProgressDao {
     @Query("SELECT kanaId, confusedWithKanaId, answeredAt FROM review_events WHERE confusedWithKanaId IS NOT NULL")
     abstract suspend fun mixUps(): List<MixUpRow>
 
+    @Query("SELECT kanaId, confusedWithKanaId, answeredAt FROM review_events WHERE confusedWithKanaId IS NOT NULL AND skill = 'LISTENING'")
+    abstract suspend fun listeningMixUps(): List<MixUpRow>
+
     @Query("SELECT kanaId, skill, answeredAt FROM review_events WHERE mode = 'DRILL' AND correct = 1")
     abstract fun observeDrillAnswers(): Flow<List<DrillAnswerRow>>
 

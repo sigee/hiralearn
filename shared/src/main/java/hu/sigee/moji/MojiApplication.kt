@@ -6,15 +6,18 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import java.util.Locale
 import hu.sigee.moji.audio.KanaVoice
+import hu.sigee.moji.core.Kana
 import hu.sigee.moji.core.KanaScript
 import hu.sigee.moji.core.QuestionTypes
 import hu.sigee.moji.core.SessionUpdate
 import hu.sigee.moji.core.StrokeLibrary
+import hu.sigee.moji.core.VoiceSample
 import hu.sigee.moji.data.BackupRepository
 import hu.sigee.moji.data.MojiDatabase
 import hu.sigee.moji.data.ProgressRepository
 import hu.sigee.moji.data.SettingsStore
 import hu.sigee.moji.data.UserMeanings
+import hu.sigee.moji.data.VoiceChoice
 import hu.sigee.moji.data.WordRepository
 import hu.sigee.moji.reminder.ReviewReminder
 import kotlinx.coroutines.CoroutineScope
@@ -85,7 +88,17 @@ class AppContainer(
     val settings = SettingsStore(context)
     val script: KanaScript get() = flavor.script
     val strokes: StrokeLibrary get() = flavor.script.strokes
-    val voice = KanaVoice(context)
+    val voice = KanaVoice(context, settings.voice.value)
+
+    /**
+     * Speaks with [choice] from now on (null: the phone's default voice) and keeps it for next time. The new voice says
+     * [sample] ([VoiceSample]: the kana the learner mixes up when listening), so they judge it on the sounds that
+     * matter to them.
+     */
+    fun chooseVoice(choice: VoiceChoice?, sample: List<Kana>) {
+        settings.setVoice(choice)
+        voice.use(choice, VoiceSample.spoken(sample))
+    }
 
     /** The question types actually asked: the learner's choice, with listening only while a Japanese voice works. */
     val questionTypes: StateFlow<QuestionTypes> =

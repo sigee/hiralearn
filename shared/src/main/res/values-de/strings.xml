@@ -131,6 +131,14 @@
     <string name="no_japanese_voice">Auf diesem Handy gibt es keine japanische Sprachausgabe, deshalb ist Hören aus. Installiere eine und komm dann zurück.</string>
     <string name="install_voice">Japanische Stimme installieren</string>
     <string name="no_voice_settings">Keine Einstellungen für die Sprachausgabe auf diesem Handy gefunden.</string>
+    <string name="voice_title">Japanische Stimme</string>
+    <string name="voice_hint">Wenn ein Laut schwer zu verstehen ist, probiere eine andere Stimme. Beim Auswählen spricht sie die Kana, die du beim Hören verwechselst.</string>
+    <string name="voice_default">Standard des Handys</string>
+    <string name="voice_option">%1$s %2$d</string>
+    <string name="voice_option_online">%1$s %2$d (online)</string>
+    <string name="voice_sample_label">Sie spricht:</string>
+    <string name="voice_single_hint">Dieses Handy hat nur eine japanische Stimme. Wenn ein Laut schwer zu verstehen ist, lade in den Einstellungen der Sprachausgabe weitere Stimmen herunter und wähle hier eine aus.</string>
+    <string name="more_voices">Weitere Stimmen herunterladen</string>
     <string name="progress">Fortschritt</string>
     <string name="progress_local">Dein Fortschritt wird auf diesem Gerät gespeichert. Exportiere ihn in eine Datei, um eine Kopie zu behalten oder ihn auf ein anderes Gerät mitzunehmen.</string>
     <string name="export_progress">Fortschritt exportieren</string>
