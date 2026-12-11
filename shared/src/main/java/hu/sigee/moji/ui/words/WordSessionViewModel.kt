@@ -22,8 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -54,7 +52,6 @@ class WordSessionViewModel(private val container: AppContainer, private val word
     private var stepKey = 0
     private var evaluation: WordEvaluation? = null
     private val autoAdvance = AutoAdvanceTimer(viewModelScope)
-    private val saveLock = Mutex()
 
     init {
         viewModelScope.launch {
@@ -116,7 +113,7 @@ class WordSessionViewModel(private val container: AppContainer, private val word
 
     /** Saved in the app scope, so leaving mid-session keeps the cards reset by misreads. */
     private fun save(update: SessionUpdate) {
-        container.appScope.launch { saveLock.withLock { container.progress.save(update) } }
+        container.saveProgress(update)
     }
 
     companion object {
