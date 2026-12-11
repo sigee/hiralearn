@@ -1,8 +1,8 @@
 #!/bin/sh
 # Takes the Play Store phone screenshots on a running emulator (Pixel 10 AVD, 1080x2424) with a debug build installed.
 # Usage (Git Bash, from the project root): . tools/store/screenshots.sh; then call `run` per language, e.g.
-#   MENU="Menu"; run en "Settings" "Fill with demo progress" "Learn 3 new" "Got it" "Check" "Drill these" "Read now" \
-#       "Reading in rōmaji" "Kana chart"
+#   MENU="Menu"; run en "Settings" "Fill with demo progress" "Learn 3 new" "Got it" "Check" "Drill these" "Start" \
+#       "Reading in rōmaji" "Kana chart" "Continue"
 # Raw shots land in /tmp/shots/<lang>_*.png; `frame <lang> <locale>` turns them into 1080x2160 (Play allows at most
 # 2:1) under fastlane/metadata/android/<locale>/images/phoneScreenshots/. Run `demo_bar` first for a clean status bar.
 # The drawing is done with KanjiVG strokes via `input motionevent`; coordinates assume the Pixel 10 layout.
@@ -12,7 +12,8 @@ export MSYS_NO_PATHCONV=1
 A="$SDK/platform-tools/adb -s emulator-5554"
 dump() { $A shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; $A shell cat /sdcard/u.xml; }
 center() { grep -o "$1[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' '; }
-tap_attr() { b=$(dump | center "$1"); [ -z "$b" ] && { echo "NOT FOUND: $1"; return 1; }; set -- $b; $A shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 1.5; }
+# The dump fails while the screen animates (e.g. the stroke order of a new kana), so it is retried a few times.
+tap_attr() { for t in 1 2 3 4 5; do b=$(dump | center "$1"); [ -n "$b" ] && break; sleep 1; done; [ -z "$b" ] && { echo "NOT FOUND: $1"; return 1; }; set -- $b; $A shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 1.5; }
 tap_text() { tap_attr "text=\"$1\""; }
 tap_desc() { tap_attr "content-desc=\"$1\""; }
 texts() { dump | grep -o 'text="[^"]*"' | grep -v '=""'; }
@@ -30,9 +31,9 @@ draw() {
     print out }')
   $A shell "$(echo $cmds)"
 }
-romaji() { echo "$1" | sed 's/あ/a/g;s/い/i/g;s/う/u/g;s/え/e/g;s/お/o/g;s/か/ka/g;s/き/ki/g;s/く/ku/g;s/け/ke/g;s/こ/ko/g;s/さ/sa/g;s/し/shi/g;s/す/su/g;s/せ/se/g;s/そ/so/g;s/た/ta/g;s/ち/chi/g;s/つ/tsu/g;s/て/te/g;s/と/to/g;s/な/na/g;s/に/ni/g;s/ぬ/nu/g;s/ね/ne/g;s/の/no/g;s/は/ha/g;s/ひ/hi/g;s/ふ/fu/g;s/へ/he/g;s/ほ/ho/g;s/ま/ma/g;s/み/mi/g;s/む/mu/g;s/め/me/g;s/も/mo/g'; }
+romaji() { echo "$1" | sed 's/あ/a/g;s/い/i/g;s/う/u/g;s/え/e/g;s/お/o/g;s/か/ka/g;s/き/ki/g;s/く/ku/g;s/け/ke/g;s/こ/ko/g;s/さ/sa/g;s/し/shi/g;s/す/su/g;s/せ/se/g;s/そ/so/g;s/た/ta/g;s/ち/chi/g;s/つ/tsu/g;s/て/te/g;s/と/to/g;s/な/na/g;s/に/ni/g;s/ぬ/nu/g;s/ね/ne/g;s/の/no/g;s/は/ha/g;s/ひ/hi/g;s/ふ/fu/g;s/へ/he/g;s/ほ/ho/g;s/ま/ma/g;s/み/mi/g;s/む/mu/g;s/め/me/g;s/も/mo/g;s/や/ya/g;s/ゆ/yu/g;s/よ/yo/g;s/ら/ra/g;s/り/ri/g;s/る/ru/g;s/れ/re/g;s/ろ/ro/g;s/わ/wa/g;s/を/wo/g;s/ん/n/g;s/が/ga/g;s/ぎ/gi/g;s/ぐ/gu/g;s/げ/ge/g;s/ご/go/g;s/ざ/za/g;s/じ/ji/g;s/ず/zu/g;s/ぜ/ze/g;s/ぞ/zo/g;s/だ/da/g;s/ぢ/ji/g;s/づ/zu/g;s/で/de/g;s/ど/do/g;s/ば/ba/g;s/び/bi/g;s/ぶ/bu/g;s/べ/be/g;s/ぼ/bo/g;s/ぱ/pa/g;s/ぴ/pi/g;s/ぷ/pu/g;s/ぺ/pe/g;s/ぽ/po/g'; }
 top() { for i in 1 2 3 4; do $A shell input swipe 540 700 540 2000 200; done; sleep 0.5; }
-# run <lang> <Settings> <demo> <learn3> <gotit> <check> <drill> <readnow> <chart> <field>
+# run <lang> <Settings> <demo> <learn3> <gotit> <check> <drill> <start> <romaji field> <chart> <continue>
 run() {
   L=$1; out=/tmp/shots
   $A shell cmd locale set-app-locales hu.sigee.hiralearn --locales $L; sleep 1
@@ -40,7 +41,9 @@ run() {
   tap_desc "$MENU"; tap_text "$2"; for i in 1 2 3 4 5 6; do scroll_down; done; tap_text "$3"; $A shell input keyevent BACK; sleep 1
   top; shot $out/${L}_01_home.png
   for i in 1 2; do scroll_down; done; tap_text "$4"; sleep 3; shot $out/${L}_02_intro.png
-  tap_text "$5"; tap_text ya; sleep 1; tap_text や; sleep 1; tap_text "$5"; tap_text yu; sleep 1
+  # A new kana is asked both ways before the next one is introduced; then や is traced.
+  tap_text "$5"; tap_text ya; tap_text "${11}"; tap_text や; tap_text "${11}"; sleep 2
+  tap_text "$5"; tap_text yu; tap_text "${11}"; sleep 1
   draw や 68 601 943; tap_text "$6"; sleep 0.3; shot $out/${L}_05_checked.png
   $A shell input keyevent BACK; sleep 1; for i in 1 2 3; do scroll_down; done
   tap_text "$7"; sleep 1.5
@@ -48,7 +51,11 @@ run() {
   if [ "$(romaji "$o1")" = "$q" ] || [ "$(romaji "$q")" = "$o1" ]; then wrong=$o2; else wrong=$o1; fi
   tap_text "$wrong"; shot $out/${L}_06_drill.png
   $A shell input keyevent BACK; sleep 1; for i in 1 2 3; do scroll_down; done
-  tap_text "$8"; sleep 1.5; w=$(texts | sed -n 2p | sed 's/text="\(.*\)"/\1/'); r=$(romaji "$w")
+  # Words are also asked as writing (the prompt in rōmaji); restart until one is shown in kana to be read.
+  for t in 1 2 3 4 5 6 7 8; do
+    tap_text "$8"; sleep 1.5; w=$(texts | sed -n 2p | sed 's/text="\(.*\)"/\1/')
+    printf %s "$w" | LC_ALL=C grep -q '[^ -~]' && break; $A shell input keyevent BACK; sleep 1
+  done; r=$(romaji "$w")
   # A word is asked either by typing or by choice, depending on its level.
   if texts | grep -q "$9"; then tap_text "$9"; $A shell input text "$r"; sleep 0.5; tap_text "$6"; else tap_text "$r"; fi
   shot $out/${L}_07_words.png
