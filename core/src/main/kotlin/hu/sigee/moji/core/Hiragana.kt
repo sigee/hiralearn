@@ -19,11 +19,16 @@ object Hiragana : KanaScript(
         row("D-row", KanaGroup.DAKUTEN, "だ:da", "ぢ:ji:di|#di", "づ:zu:du|#du", "で:de", "ど:do"),
         row("B-row", KanaGroup.DAKUTEN, "ば:ba", "び:bi", "ぶ:bu", "べ:be", "ぼ:bo"),
         row("P-row", KanaGroup.DAKUTEN, "ぱ:pa", "ぴ:pi", "ぷ:pu", "ぺ:pe", "ぽ:po"),
-        row("KY & SH", KanaGroup.YOON, "きゃ:kya", "きゅ:kyu", "きょ:kyo", "しゃ:sha:sya", "しゅ:shu:syu", "しょ:sho:syo"),
-        row("CH & NY", KanaGroup.YOON, "ちゃ:cha:tya|cya", "ちゅ:chu:tyu|cyu", "ちょ:cho:tyo|cyo", "にゃ:nya", "にゅ:nyu", "にょ:nyo"),
-        row("HY & MY", KanaGroup.YOON, "ひゃ:hya", "ひゅ:hyu", "ひょ:hyo", "みゃ:mya", "みゅ:myu", "みょ:myo"),
-        row("RY & GY", KanaGroup.YOON, "りゃ:rya", "りゅ:ryu", "りょ:ryo", "ぎゃ:gya", "ぎゅ:gyu", "ぎょ:gyo"),
-        row("J & BY", KanaGroup.YOON, "じゃ:ja:zya|jya", "じゅ:ju:zyu|jyu", "じょ:jo:zyo|jyo", "びゃ:bya", "びゅ:byu", "びょ:byo"),
+        row("KY", KanaGroup.YOON, "きゃ:kya", "きゅ:kyu", "きょ:kyo"),
+        row("SH", KanaGroup.YOON, "しゃ:sha:sya", "しゅ:shu:syu", "しょ:sho:syo"),
+        row("CH", KanaGroup.YOON, "ちゃ:cha:tya|cya", "ちゅ:chu:tyu|cyu", "ちょ:cho:tyo|cyo"),
+        row("NY", KanaGroup.YOON, "にゃ:nya", "にゅ:nyu", "にょ:nyo"),
+        row("HY", KanaGroup.YOON, "ひゃ:hya", "ひゅ:hyu", "ひょ:hyo"),
+        row("MY", KanaGroup.YOON, "みゃ:mya", "みゅ:myu", "みょ:myo"),
+        row("RY", KanaGroup.YOON, "りゃ:rya", "りゅ:ryu", "りょ:ryo"),
+        row("GY", KanaGroup.YOON, "ぎゃ:gya", "ぎゅ:gyu", "ぎょ:gyo"),
+        row("J", KanaGroup.YOON, "じゃ:ja:zya|jya", "じゅ:ju:zyu|jyu", "じょ:jo:zyo|jyo"),
+        row("BY", KanaGroup.YOON, "びゃ:bya", "びゅ:byu", "びょ:byo"),
         row("PY", KanaGroup.YOON, "ぴゃ:pya", "ぴゅ:pyu", "ぴょ:pyo"),
     ),
     /*
@@ -89,16 +94,16 @@ object Hiragana : KanaScript(
         "kaban:かばん", "yubi:ゆび", "buta:ぶた", "kabe:かべ", "boushi:ぼうし", "ebi:えび", "soba:そば", "tabemono:たべもの",
         // P
         "tenpura:てんぷら", "sanpo:さんぽ", "enpitsu:えんぴつ", "kanpai:かんぱい", "shinpai:しんぱい", "pikapika:ぴかぴか",
-        // KY & SH
+        // KY, SH
         "kyou:きょう", "shashin:しゃしん", "isha:いしゃ", "kyaku:きゃく", "shukudai:しゅくだい", "densha:でんしゃ", "kaisha:かいしゃ",
         "shouyu:しょうゆ", "toshokan:としょかん", "kyuuri:きゅうり",
-        // CH & NY
+        // CH, NY
         "ocha:おちゃ", "chawan:ちゃわん", "chuui:ちゅうい", "choucho:ちょうちょ", "chuugoku:ちゅうごく", "konnyaku:こんにゃく",
-        // HY & MY
+        // HY, MY
         "hyaku:ひゃく", "myouji:みょうじ", "hyoutan:ひょうたん", "myaku:みゃく",
-        // RY & GY
+        // RY, GY
         "ryouri:りょうり", "ryuu:りゅう", "gyuunyuu:ぎゅうにゅう", "ryokou:りょこう", "gyouza:ぎょうざ", "kingyo:きんぎょ",
-        // J & BY
+        // J, BY
         "juu:じゅう", "jouzu:じょうず", "byouin:びょういん", "jisho:じしょ", "sanbyaku:さんびゃく",
         // PY
         "pyonpyon:ぴょんぴょん",
